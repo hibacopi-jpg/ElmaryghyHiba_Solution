@@ -1,0 +1,71 @@
+﻿using ElmaryghyHiba_MVC.Entity;
+using ElmaryghyHiba_MVC.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace ElmaryghyHiba_MVC.Data
+{
+    public class GymDbContext : DbContext
+    {
+        public GymDbContext(DbContextOptions<GymDbContext> options) : base(options)
+        {
+        }
+
+        public DbSet<Adherent> Adherents { get; set; }
+        public DbSet<TypeAbonnement> TypesAbonnement { get; set; }
+        public DbSet<Abonnement> Abonnements { get; set; }
+        public DbSet<Paiement> Paiements { get; set; }
+        public DbSet<Acces> Acces { get; set; }
+        public DbSet<TokenActivation> TokensActivation { get; set; }
+        public DbSet<QrCodePersonnel> QrCodes { get; set; }
+        public DbSet<Activite> Activites { get; set; }
+        public DbSet<TypeAbonnementActivite> TypesAbonnementActivites { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            // Clé composée de la table de jonction (relation N-N)
+            modelBuilder.Entity<TypeAbonnementActivite>()
+                .HasKey(x => new { x.TypeAbonnementId, x.ActiviteId });
+
+            modelBuilder.Entity<TypeAbonnementActivite>()
+                .HasOne(x => x.TypeAbonnement)
+                .WithMany(t => t.Activites)
+                .HasForeignKey(x => x.TypeAbonnementId);
+
+            modelBuilder.Entity<TypeAbonnementActivite>()
+                .HasOne(x => x.Activite)
+                .WithMany(a => a.TypesAbonnement)
+                .HasForeignKey(x => x.ActiviteId);
+
+            // RG02 : téléphone unique
+            modelBuilder.Entity<Adherent>()
+                .HasIndex(a => a.Telephone)
+                .IsUnique();
+
+            // Précision des montants
+            modelBuilder.Entity<TypeAbonnement>().Property(t => t.PrixDefaut).HasPrecision(10, 2);
+            modelBuilder.Entity<Abonnement>().Property(a => a.Prix).HasPrecision(10, 2);
+            modelBuilder.Entity<Paiement>().Property(p => p.Montant).HasPrecision(10, 2);
+
+            // Éviter les chemins de suppression en cascade multiples (SQL Server)
+            modelBuilder.Entity<Paiement>()
+                .HasOne(p => p.Adherent)
+                .WithMany(a => a.Paiements)
+                .HasForeignKey(p => p.AdherentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Paiement>()
+                .HasOne(p => p.Abonnement)
+                .WithMany(a => a.Paiements)
+                .HasForeignKey(p => p.AbonnementId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Enums stockés en texte (lisibles dans la base)
+            modelBuilder.Entity<Abonnement>().Property(a => a.Statut).HasConversion<string>();
+            modelBuilder.Entity<Paiement>().Property(p => p.Statut).HasConversion<string>();
+            modelBuilder.Entity<Paiement>().Property(p => p.ModePaiement).HasConversion<string>();
+            modelBuilder.Entity<Acces>().Property(a => a.Resultat).HasConversion<string>();
+        }
+    }
+}
