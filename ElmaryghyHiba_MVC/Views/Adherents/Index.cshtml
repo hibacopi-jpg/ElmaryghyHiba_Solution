@@ -1,0 +1,56 @@
+﻿@model IEnumerable<ElmaryghyHiba_MVC.Entities.Adherent>
+
+@{
+    ViewData["Title"] = "Adhérents";
+}
+
+<h2>Liste des adhérents</h2>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+<a asp-action="Create" class="btn btn-primary mb-3">+ Ajouter un adhérent</a>
+
+@if (!Model.Any())
+{
+    <p>Aucun adhérent pour le moment.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>Téléphone</th>
+                <th>E-mail</th>
+                <th>Date d'inscription</th>
+                <th>Statut</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model)
+            {
+                <tr>
+                    <td>@a.Nom</td>
+                    <td>@a.Prenom</td>
+                    <td>@a.Telephone</td>
+                    <td>@(a.Email ?? "-")</td>
+                    <td>@a.DateInscription.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                    <td>
+                        @if (a.EstActif)
+                        {
+                            <span class="badge bg-success">Actif</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Désactivé</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
