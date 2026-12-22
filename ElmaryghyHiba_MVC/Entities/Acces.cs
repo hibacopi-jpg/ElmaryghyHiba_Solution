@@ -1,6 +1,6 @@
 ﻿using ElmaryghyHiba_MVC.Models;
 
-namespace ElmaryghyHiba_MVC.Entity
+namespace ElmaryghyHiba_MVC.Entities
 {
     public class Acces
     {

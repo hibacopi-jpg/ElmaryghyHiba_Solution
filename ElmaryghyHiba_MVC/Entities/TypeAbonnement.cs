@@ -1,4 +1,4 @@
-﻿namespace ElmaryghyHiba_MVC.Entity
+﻿namespace ElmaryghyHiba_MVC.Entities
 {
     public class TypeAbonnement
     {

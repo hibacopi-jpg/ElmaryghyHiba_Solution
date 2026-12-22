@@ -1,4 +1,4 @@
-﻿using ElmaryghyHiba_MVC.Entity;
+﻿using ElmaryghyHiba_MVC.Entities;
 using ElmaryghyHiba_MVC.Models;
 using Microsoft.EntityFrameworkCore;
 

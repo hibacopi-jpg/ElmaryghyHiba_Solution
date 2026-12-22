@@ -22,7 +22,7 @@ namespace ElmaryghyHiba_MVC.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("ElmaryghyHiba_MVC.Entity.Abonnement", b =>
+            modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.Abonnement", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -56,10 +56,10 @@ namespace ElmaryghyHiba_MVC.Migrations
 
                     b.HasIndex("TypeAbonnementId");
 
-                    b.ToTable("Abonnements");
+                    b.ToTable("Abonnements", (string)null);
                 });
 
-            modelBuilder.Entity("ElmaryghyHiba_MVC.Entity.Acces", b =>
+            modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.Acces", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -88,10 +88,10 @@ namespace ElmaryghyHiba_MVC.Migrations
 
                     b.HasIndex("AdherentId");
 
-                    b.ToTable("Acces");
+                    b.ToTable("Acces", (string)null);
                 });
 
-            modelBuilder.Entity("ElmaryghyHiba_MVC.Entity.Activite", b =>
+            modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.Activite", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -108,10 +108,10 @@ namespace ElmaryghyHiba_MVC.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Activites");
+                    b.ToTable("Activites", (string)null);
                 });
 
-            modelBuilder.Entity("ElmaryghyHiba_MVC.Entity.Adherent", b =>
+            modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.Adherent", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -148,10 +148,10 @@ namespace ElmaryghyHiba_MVC.Migrations
                     b.HasIndex("Telephone")
                         .IsUnique();
 
-                    b.ToTable("Adherents");
+                    b.ToTable("Adherents", (string)null);
                 });
 
-            modelBuilder.Entity("ElmaryghyHiba_MVC.Entity.Paiement", b =>
+            modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.Paiement", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -192,10 +192,10 @@ namespace ElmaryghyHiba_MVC.Migrations
 
                     b.HasIndex("AdherentId");
 
-                    b.ToTable("Paiements");
+                    b.ToTable("Paiements", (string)null);
                 });
 
-            modelBuilder.Entity("ElmaryghyHiba_MVC.Entity.QrCodePersonnel", b =>
+            modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.QrCodePersonnel", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -220,10 +220,10 @@ namespace ElmaryghyHiba_MVC.Migrations
 
                     b.HasIndex("AdherentId");
 
-                    b.ToTable("QrCodes");
+                    b.ToTable("QrCodes", (string)null);
                 });
 
-            modelBuilder.Entity("ElmaryghyHiba_MVC.Entity.TokenActivation", b =>
+            modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.TokenActivation", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -248,10 +248,10 @@ namespace ElmaryghyHiba_MVC.Migrations
 
                     b.HasIndex("AdherentId");
 
-                    b.ToTable("TokensActivation");
+                    b.ToTable("TokensActivation", (string)null);
                 });
 
-            modelBuilder.Entity("ElmaryghyHiba_MVC.Entity.TypeAbonnement", b =>
+            modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.TypeAbonnement", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -272,10 +272,10 @@ namespace ElmaryghyHiba_MVC.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("TypesAbonnement");
+                    b.ToTable("TypesAbonnement", (string)null);
                 });
 
-            modelBuilder.Entity("ElmaryghyHiba_MVC.Entity.TypeAbonnementActivite", b =>
+            modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.TypeAbonnementActivite", b =>
                 {
                     b.Property<int>("TypeAbonnementId")
                         .HasColumnType("int");
@@ -287,18 +287,18 @@ namespace ElmaryghyHiba_MVC.Migrations
 
                     b.HasIndex("ActiviteId");
 
-                    b.ToTable("TypesAbonnementActivites");
+                    b.ToTable("TypesAbonnementActivites", (string)null);
                 });
 
-            modelBuilder.Entity("ElmaryghyHiba_MVC.Entity.Abonnement", b =>
+            modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.Abonnement", b =>
                 {
-                    b.HasOne("ElmaryghyHiba_MVC.Entity.Adherent", "Adherent")
+                    b.HasOne("ElmaryghyHiba_MVC.Entities.Adherent", "Adherent")
                         .WithMany("Abonnements")
                         .HasForeignKey("AdherentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("ElmaryghyHiba_MVC.Entity.TypeAbonnement", "TypeAbonnement")
+                    b.HasOne("ElmaryghyHiba_MVC.Entities.TypeAbonnement", "TypeAbonnement")
                         .WithMany("Abonnements")
                         .HasForeignKey("TypeAbonnementId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -309,24 +309,24 @@ namespace ElmaryghyHiba_MVC.Migrations
                     b.Navigation("TypeAbonnement");
                 });
 
-            modelBuilder.Entity("ElmaryghyHiba_MVC.Entity.Acces", b =>
+            modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.Acces", b =>
                 {
-                    b.HasOne("ElmaryghyHiba_MVC.Entity.Adherent", "Adherent")
+                    b.HasOne("ElmaryghyHiba_MVC.Entities.Adherent", "Adherent")
                         .WithMany("HistoriqueAcces")
                         .HasForeignKey("AdherentId");
 
                     b.Navigation("Adherent");
                 });
 
-            modelBuilder.Entity("ElmaryghyHiba_MVC.Entity.Paiement", b =>
+            modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.Paiement", b =>
                 {
-                    b.HasOne("ElmaryghyHiba_MVC.Entity.Abonnement", "Abonnement")
+                    b.HasOne("ElmaryghyHiba_MVC.Entities.Abonnement", "Abonnement")
                         .WithMany("Paiements")
                         .HasForeignKey("AbonnementId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("ElmaryghyHiba_MVC.Entity.Adherent", "Adherent")
+                    b.HasOne("ElmaryghyHiba_MVC.Entities.Adherent", "Adherent")
                         .WithMany("Paiements")
                         .HasForeignKey("AdherentId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -337,9 +337,9 @@ namespace ElmaryghyHiba_MVC.Migrations
                     b.Navigation("Adherent");
                 });
 
-            modelBuilder.Entity("ElmaryghyHiba_MVC.Entity.QrCodePersonnel", b =>
+            modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.QrCodePersonnel", b =>
                 {
-                    b.HasOne("ElmaryghyHiba_MVC.Entity.Adherent", "Adherent")
+                    b.HasOne("ElmaryghyHiba_MVC.Entities.Adherent", "Adherent")
                         .WithMany("QrCodes")
                         .HasForeignKey("AdherentId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -348,9 +348,9 @@ namespace ElmaryghyHiba_MVC.Migrations
                     b.Navigation("Adherent");
                 });
 
-            modelBuilder.Entity("ElmaryghyHiba_MVC.Entity.TokenActivation", b =>
+            modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.TokenActivation", b =>
                 {
-                    b.HasOne("ElmaryghyHiba_MVC.Entity.Adherent", "Adherent")
+                    b.HasOne("ElmaryghyHiba_MVC.Entities.Adherent", "Adherent")
                         .WithMany("TokensActivation")
                         .HasForeignKey("AdherentId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -359,15 +359,15 @@ namespace ElmaryghyHiba_MVC.Migrations
                     b.Navigation("Adherent");
                 });
 
-            modelBuilder.Entity("ElmaryghyHiba_MVC.Entity.TypeAbonnementActivite", b =>
+            modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.TypeAbonnementActivite", b =>
                 {
-                    b.HasOne("ElmaryghyHiba_MVC.Entity.Activite", "Activite")
+                    b.HasOne("ElmaryghyHiba_MVC.Entities.Activite", "Activite")
                         .WithMany("TypesAbonnement")
                         .HasForeignKey("ActiviteId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("ElmaryghyHiba_MVC.Entity.TypeAbonnement", "TypeAbonnement")
+                    b.HasOne("ElmaryghyHiba_MVC.Entities.TypeAbonnement", "TypeAbonnement")
                         .WithMany("Activites")
                         .HasForeignKey("TypeAbonnementId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -378,17 +378,17 @@ namespace ElmaryghyHiba_MVC.Migrations
                     b.Navigation("TypeAbonnement");
                 });
 
-            modelBuilder.Entity("ElmaryghyHiba_MVC.Entity.Abonnement", b =>
+            modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.Abonnement", b =>
                 {
                     b.Navigation("Paiements");
                 });
 
-            modelBuilder.Entity("ElmaryghyHiba_MVC.Entity.Activite", b =>
+            modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.Activite", b =>
                 {
                     b.Navigation("TypesAbonnement");
                 });
 
-            modelBuilder.Entity("ElmaryghyHiba_MVC.Entity.Adherent", b =>
+            modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.Adherent", b =>
                 {
                     b.Navigation("Abonnements");
 
@@ -401,7 +401,7 @@ namespace ElmaryghyHiba_MVC.Migrations
                     b.Navigation("TokensActivation");
                 });
 
-            modelBuilder.Entity("ElmaryghyHiba_MVC.Entity.TypeAbonnement", b =>
+            modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.TypeAbonnement", b =>
                 {
                     b.Navigation("Abonnements");
 
