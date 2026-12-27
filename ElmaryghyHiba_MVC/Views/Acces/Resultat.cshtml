@@ -5,7 +5,7 @@
 }
 
 <div class="resultat-acces @(autorise ? "autorise" : "refuse") mb-4" role="status">
-    <div class="titre">@(autorise ? "✔" : "✖") @ViewData["Title"]</div>
+    <div class="titre">@(autorise ? "✓" : "✕") @ViewData["Title"]</div>
     @if (Model.Motif != null)
     {
         <div class="fs-2">Motif : @Model.Motif</div>

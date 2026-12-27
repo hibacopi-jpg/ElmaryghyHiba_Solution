@@ -26,3 +26,5 @@ footer { background-color: #fff; }
 .qr-image { width: 100%; max-width: 300px; image-rendering: pixelated; }
 #lecteur { max-width: 480px; margin: 0 auto; }
 .graphique { position: relative; height: 260px; }
+
+.navbar .nav-link { white-space: nowrap; }

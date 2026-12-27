@@ -56,6 +56,10 @@ if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
     await DbInitializer.InitialiserAsync(scope.ServiceProvider);
+    if (args.Contains("--demo"))
+    {
+        await DonneesDemo.AjouterAsync(scope.ServiceProvider);
+    }
 }
 
 // ---------- Pipeline HTTP ----------
