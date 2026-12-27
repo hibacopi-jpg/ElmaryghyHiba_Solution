@@ -1,0 +1,45 @@
+@model List<TypeAbonnement>
+@{ ViewData["Title"] = "Types d'abonnement"; }
+
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+    <h2 class="mb-0">Types d'abonnement</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Ajouter un type</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p>Aucun type d'abonnement.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr><th>Nom</th><th>Durée</th><th>Prix par défaut</th><th>Activités incluses</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model)
+                {
+                    <tr>
+                        <td>@t.Libelle</td>
+                        <td>@t.DureeMois mois</td>
+                        <td>@t.PrixDefaut.ToString("N2") DH</td>
+                        <td>
+                            @foreach (var lien in t.Activites)
+                            {
+                                <span class="badge bg-secondary">@lien.Activite?.Nom</span>
+                            }
+                        </td>
+                        <td class="text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@t.Id" class="btn btn-sm btn-warning">Modifier</a>
+                            <form asp-action="Delete" asp-route-id="@t.Id" method="post" class="d-inline">
+                                <button class="btn btn-sm btn-outline-danger"
+                                        onclick="return confirm('Supprimer ce type ?');">Supprimer</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

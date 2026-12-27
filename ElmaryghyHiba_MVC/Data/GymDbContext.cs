@@ -1,4 +1,4 @@
-﻿using ElmaryghyHiba_MVC.Entities;
+using ElmaryghyHiba_MVC.Entities;
 using ElmaryghyHiba_MVC.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -42,6 +42,19 @@ namespace ElmaryghyHiba_MVC.Data
             modelBuilder.Entity<Adherent>()
                 .HasIndex(a => a.Telephone)
                 .IsUnique();
+
+            // Noms uniques dans le catalogue
+            modelBuilder.Entity<TypeAbonnement>().Property(t => t.Libelle).HasMaxLength(50);
+            modelBuilder.Entity<TypeAbonnement>().HasIndex(t => t.Libelle).IsUnique();
+            modelBuilder.Entity<Activite>().Property(a => a.Nom).HasMaxLength(50);
+            modelBuilder.Entity<Activite>().HasIndex(a => a.Nom).IsUnique();
+
+            // Un type utilisé par un abonnement ne peut pas être supprimé
+            modelBuilder.Entity<Abonnement>()
+                .HasOne(a => a.TypeAbonnement)
+                .WithMany(t => t.Abonnements)
+                .HasForeignKey(a => a.TypeAbonnementId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Précision des montants
             modelBuilder.Entity<TypeAbonnement>().Property(t => t.PrixDefaut).HasPrecision(10, 2);

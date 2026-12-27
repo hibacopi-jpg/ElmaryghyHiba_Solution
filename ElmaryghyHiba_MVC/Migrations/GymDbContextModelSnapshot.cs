@@ -56,7 +56,7 @@ namespace ElmaryghyHiba_MVC.Migrations
 
                     b.HasIndex("TypeAbonnementId");
 
-                    b.ToTable("Abonnements", (string)null);
+                    b.ToTable("Abonnements");
                 });
 
             modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.Acces", b =>
@@ -88,7 +88,7 @@ namespace ElmaryghyHiba_MVC.Migrations
 
                     b.HasIndex("AdherentId");
 
-                    b.ToTable("Acces", (string)null);
+                    b.ToTable("Acces");
                 });
 
             modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.Activite", b =>
@@ -104,11 +104,15 @@ namespace ElmaryghyHiba_MVC.Migrations
 
                     b.Property<string>("Nom")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Activites", (string)null);
+                    b.HasIndex("Nom")
+                        .IsUnique();
+
+                    b.ToTable("Activites");
                 });
 
             modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.Adherent", b =>
@@ -148,7 +152,7 @@ namespace ElmaryghyHiba_MVC.Migrations
                     b.HasIndex("Telephone")
                         .IsUnique();
 
-                    b.ToTable("Adherents", (string)null);
+                    b.ToTable("Adherents");
                 });
 
             modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.Paiement", b =>
@@ -192,7 +196,7 @@ namespace ElmaryghyHiba_MVC.Migrations
 
                     b.HasIndex("AdherentId");
 
-                    b.ToTable("Paiements", (string)null);
+                    b.ToTable("Paiements");
                 });
 
             modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.QrCodePersonnel", b =>
@@ -220,7 +224,7 @@ namespace ElmaryghyHiba_MVC.Migrations
 
                     b.HasIndex("AdherentId");
 
-                    b.ToTable("QrCodes", (string)null);
+                    b.ToTable("QrCodes");
                 });
 
             modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.TokenActivation", b =>
@@ -248,7 +252,7 @@ namespace ElmaryghyHiba_MVC.Migrations
 
                     b.HasIndex("AdherentId");
 
-                    b.ToTable("TokensActivation", (string)null);
+                    b.ToTable("TokensActivation");
                 });
 
             modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.TypeAbonnement", b =>
@@ -264,7 +268,8 @@ namespace ElmaryghyHiba_MVC.Migrations
 
                     b.Property<string>("Libelle")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<decimal>("PrixDefaut")
                         .HasPrecision(10, 2)
@@ -272,7 +277,10 @@ namespace ElmaryghyHiba_MVC.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("TypesAbonnement", (string)null);
+                    b.HasIndex("Libelle")
+                        .IsUnique();
+
+                    b.ToTable("TypesAbonnement");
                 });
 
             modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.TypeAbonnementActivite", b =>
@@ -287,7 +295,7 @@ namespace ElmaryghyHiba_MVC.Migrations
 
                     b.HasIndex("ActiviteId");
 
-                    b.ToTable("TypesAbonnementActivites", (string)null);
+                    b.ToTable("TypesAbonnementActivites");
                 });
 
             modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.Abonnement", b =>
@@ -301,7 +309,7 @@ namespace ElmaryghyHiba_MVC.Migrations
                     b.HasOne("ElmaryghyHiba_MVC.Entities.TypeAbonnement", "TypeAbonnement")
                         .WithMany("Abonnements")
                         .HasForeignKey("TypeAbonnementId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Adherent");

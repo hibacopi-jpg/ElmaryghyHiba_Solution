@@ -19,8 +19,16 @@ builder.Services.AddDbContext<GymDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("GymManagerConnection")));
 
 builder.Services.AddScoped<IAdherentService, AdherentService>();
+builder.Services.AddScoped<ICatalogueService, CatalogueService>();
 
 var app = builder.Build();
+
+// En développement : applique les migrations et ajoute les données de départ
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    await DbInitializer.InitialiserAsync(scope.ServiceProvider);
+}
 
 // ---------- Pipeline HTTP ----------
 if (!app.Environment.IsDevelopment())
