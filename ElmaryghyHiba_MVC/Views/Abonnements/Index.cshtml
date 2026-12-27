@@ -1,0 +1,76 @@
+@model List<Abonnement>
+@{
+    ViewData["Title"] = "Abonnements";
+    var filtre = ViewData["Filtre"] as string ?? "";
+    var jour = HeureMaroc.Aujourdhui;
+    var filtres = new Dictionary<string, string>
+    {
+        [""] = "Tous",
+        ["actifs"] = "Actifs",
+        ["proches"] = $"Expirent dans {ViewData["Jours"]} jours",
+        ["attente"] = "En attente",
+        ["suspendus"] = "Suspendus",
+        ["expires"] = "Expirés"
+    };
+}
+
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+    <h2 class="mb-0">Abonnements</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Nouvel abonnement</a>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+    <ul class="nav nav-pills">
+        @foreach (var f in filtres)
+        {
+            <li class="nav-item">
+                <a class="nav-link py-1 @(f.Key == filtre ? "active" : "")" asp-action="Index"
+                   asp-route-filtre="@f.Key" asp-route-recherche="@ViewData["Recherche"]">@f.Value</a>
+            </li>
+        }
+    </ul>
+    <form asp-action="Index" method="get" class="d-flex">
+        <input type="hidden" name="filtre" value="@filtre" />
+        <input name="recherche" value="@ViewData["Recherche"]" class="form-control me-2"
+               placeholder="Nom ou téléphone" aria-label="Nom ou téléphone" />
+        <button class="btn btn-outline-primary">Rechercher</button>
+    </form>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p>Aucun abonnement trouvé.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr><th>Adhérent</th><th>Type</th><th>Début</th><th>Fin</th><th>Prix</th><th>Statut</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td><a asp-controller="Adherents" asp-action="Details" asp-route-id="@a.AdherentId">@a.Adherent!.Prenom @a.Adherent.Nom</a></td>
+                        <td>@a.TypeAbonnement!.Libelle</td>
+                        <td>@a.DateDebut.ToString("dd/MM/yyyy")</td>
+                        <td>@a.DateFin.ToString("dd/MM/yyyy")</td>
+                        <td>@a.Prix.ToString("N2") DH</td>
+                        <td>
+                            <partial name="_BadgeAbonnement" model="a" />
+                            @if (a.EstImpayeAu(jour))
+                            {
+                                <span class="badge bg-danger">Impayé</span>
+                            }
+                        </td>
+                        <td class="text-nowrap">
+                            <a asp-controller="Paiements" asp-action="Create" asp-route-abonnementId="@a.Id" class="btn btn-sm btn-success">Payer</a>
+                            <a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-warning">Modifier</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

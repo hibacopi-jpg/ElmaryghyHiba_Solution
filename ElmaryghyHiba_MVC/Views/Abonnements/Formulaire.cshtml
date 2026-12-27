@@ -1,0 +1,73 @@
+@model AbonnementViewModel
+@{ ViewData["Title"] = Model.Id == 0 ? "Nouvel abonnement" : "Modifier un abonnement"; }
+
+<h2>@ViewData["Title"]</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Enregistrer" asp-route-id="" method="post" id="formulaire-abonnement">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="AdherentId" class="form-label"></label>
+                @if (Model.Id != 0)
+                {
+                    var adherent = Model.Adherents.FirstOrDefault(a => a.Id == Model.AdherentId);
+                    <input type="hidden" asp-for="AdherentId" />
+                    <input class="form-control" value="@adherent?.Prenom @adherent?.Nom" disabled />
+                }
+                else
+                {
+                    <select asp-for="AdherentId" class="form-select">
+                        <option value="">-- Choisir --</option>
+                        @foreach (var a in Model.Adherents)
+                        {
+                            <option value="@a.Id">@a.Nom @a.Prenom (@a.Telephone)</option>
+                        }
+                    </select>
+                }
+                <span asp-validation-for="AdherentId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="TypeAbonnementId" class="form-label"></label>
+                <select asp-for="TypeAbonnementId" class="form-select">
+                    <option value="">-- Choisir --</option>
+                    @foreach (var t in Model.Types)
+                    {
+                        <option value="@t.Id" data-mois="@t.DureeMois"
+                                data-prix="@t.PrixDefaut.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                            @t.Libelle (@t.DureeMois mois, @t.PrixDefaut.ToString("N2") DH)
+                        </option>
+                    }
+                </select>
+                <span asp-validation-for="TypeAbonnementId" class="text-danger"></span>
+            </div>
+            <div class="row">
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="DateDebut" class="form-label"></label>
+                    <input asp-for="DateDebut" class="form-control" />
+                    <span asp-validation-for="DateDebut" class="text-danger"></span>
+                </div>
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="DateFin" class="form-label"></label>
+                    <input asp-for="DateFin" class="form-control" />
+                    <span asp-validation-for="DateFin" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Prix" class="form-label"></label>
+                <input asp-for="Prix" type="number" step="0.01" class="form-control" />
+                <span asp-validation-for="Prix" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-success">Enregistrer</button>
+            <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/abonnement.js" asp-append-version="true"></script>
+}

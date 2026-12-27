@@ -1,4 +1,4 @@
-﻿using ElmaryghyHiba_MVC.Models;
+using ElmaryghyHiba_MVC.Models;
 
 namespace ElmaryghyHiba_MVC.Entities
 {
@@ -18,5 +18,11 @@ namespace ElmaryghyHiba_MVC.Entities
         public DateTime PeriodeFin { get; set; }
         public ModePaiement ModePaiement { get; set; }
         public StatutPaiement Statut { get; set; } = StatutPaiement.Valide;
+
+        /// <summary>Vrai si le paiement est validé et que sa période contient ce jour.</summary>
+        public bool Couvre(DateTime jour) =>
+            Statut == StatutPaiement.Valide
+            && PeriodeDebut.Date <= jour.Date
+            && PeriodeFin.Date >= jour.Date;
     }
 }
