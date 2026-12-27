@@ -1,10 +1,13 @@
+using ElmaryghyHiba_MVC.Models;
 using ElmaryghyHiba_MVC.Services;
 using ElmaryghyHiba_MVC.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ElmaryghyHiba_MVC.Controllers
 {
     // EG07 : gérer les types d'abonnement (nom, durée, prix, activités incluses)
+    [Authorize(Roles = Roles.Gerant)]
     public class TypesAbonnementController : Controller
     {
         private readonly ICatalogueService _catalogue;

@@ -1,0 +1,36 @@
+@model LoginViewModel
+@{ ViewData["Title"] = "Connexion"; }
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card">
+            <div class="card-body p-4">
+                <h2 class="mb-3">Connexion</h2>
+                <form asp-action="Login" asp-route-returnUrl="" method="post">
+                    <input type="hidden" asp-for="ReturnUrl" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+                    <div class="mb-3">
+                        <label asp-for="Identifiant" class="form-label"></label>
+                        <input asp-for="Identifiant" class="form-control" autocomplete="username" autofocus />
+                        <span asp-validation-for="Identifiant" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="MotDePasse" class="form-label"></label>
+                        <input asp-for="MotDePasse" class="form-control" autocomplete="current-password" />
+                        <span asp-validation-for="MotDePasse" class="text-danger"></span>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input asp-for="ResterConnecte" class="form-check-input" />
+                        <label asp-for="ResterConnecte" class="form-check-label"></label>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Se connecter</button>
+                </form>
+                <p class="text-muted small mt-3 mb-0">
+                    Nouvel adhérent ? Scannez le QR Code d'activation remis par le gérant.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

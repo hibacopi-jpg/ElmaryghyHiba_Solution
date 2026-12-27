@@ -1,11 +1,13 @@
 using ElmaryghyHiba_MVC.Models;
 using ElmaryghyHiba_MVC.Services;
 using ElmaryghyHiba_MVC.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ElmaryghyHiba_MVC.Controllers
 {
     // EG08 : créer et gérer les abonnements - EG11 : actifs, expirés, proches de l'expiration
+    [Authorize(Roles = Roles.Gerant)]
     public class AbonnementsController : Controller
     {
         private readonly IAbonnementService _abonnements;

@@ -1,5 +1,7 @@
 using ElmaryghyHiba_MVC.Data;
+using ElmaryghyHiba_MVC.Entities;
 using ElmaryghyHiba_MVC.Services;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,6 +19,24 @@ builder.Services.AddControllersWithViews(options =>
 
 builder.Services.AddDbContext<GymDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("GymManagerConnection")));
+
+// Identity : comptes, mots de passe hachés et rôles
+builder.Services.AddIdentity<Utilisateur, IdentityRole>(options =>
+    {
+        options.Password.RequiredLength = 8;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+    })
+    .AddEntityFrameworkStores<GymDbContext>()
+    .AddErrorDescriber<ErreursIdentityFrancais>()
+    .AddDefaultTokenProviders();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccesRefuse";
+    options.ExpireTimeSpan = TimeSpan.FromHours(8);
+});
 
 builder.Services.AddScoped<IAdherentService, AdherentService>();
 builder.Services.AddScoped<ICatalogueService, CatalogueService>();
@@ -43,6 +63,7 @@ app.UseHttpsRedirection();
 app.UseRequestLocalization("fr-FR");
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();

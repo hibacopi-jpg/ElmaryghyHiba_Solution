@@ -1,4 +1,6 @@
 using ElmaryghyHiba_MVC.Entities;
+using ElmaryghyHiba_MVC.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace ElmaryghyHiba_MVC.Data
@@ -17,6 +19,38 @@ namespace ElmaryghyHiba_MVC.Data
             await context.Database.MigrateAsync();
 
             await AjouterCatalogueAsync(context);
+            await AjouterRolesEtGerantAsync(services);
+        }
+
+        // Le compte gérant est lu dans appsettings.Development.json (section CompteGerant)
+        private static async Task AjouterRolesEtGerantAsync(IServiceProvider services)
+        {
+            var roles = services.GetRequiredService<RoleManager<IdentityRole>>();
+            foreach (var role in new[] { Roles.Gerant, Roles.Adherent })
+            {
+                if (!await roles.RoleExistsAsync(role))
+                {
+                    await roles.CreateAsync(new IdentityRole(role));
+                }
+            }
+
+            var configuration = services.GetRequiredService<IConfiguration>();
+            var utilisateurs = services.GetRequiredService<UserManager<Utilisateur>>();
+            var email = configuration["CompteGerant:Email"];
+            var motDePasse = configuration["CompteGerant:MotDePasse"];
+            if (email == null || motDePasse == null || await utilisateurs.FindByNameAsync(email) != null)
+            {
+                return;
+            }
+
+            var gerant = new Utilisateur { UserName = email, Email = email, EmailConfirmed = true };
+            var resultat = await utilisateurs.CreateAsync(gerant, motDePasse);
+            if (!resultat.Succeeded)
+            {
+                throw new InvalidOperationException("Création du compte gérant impossible : "
+                    + string.Join(" ", resultat.Errors.Select(e => e.Description)));
+            }
+            await utilisateurs.AddToRoleAsync(gerant, Roles.Gerant);
         }
 
         private static async Task AjouterCatalogueAsync(GymDbContext context)

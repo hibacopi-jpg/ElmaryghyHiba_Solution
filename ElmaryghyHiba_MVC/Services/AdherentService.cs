@@ -1,6 +1,7 @@
 using ElmaryghyHiba_MVC.Data;
 using ElmaryghyHiba_MVC.Entities;
 using ElmaryghyHiba_MVC.ViewModels;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace ElmaryghyHiba_MVC.Services
@@ -8,10 +9,12 @@ namespace ElmaryghyHiba_MVC.Services
     public class AdherentService : IAdherentService
     {
         private readonly GymDbContext _context;
+        private readonly UserManager<Utilisateur> _utilisateurs;
 
-        public AdherentService(GymDbContext context)
+        public AdherentService(GymDbContext context, UserManager<Utilisateur> utilisateurs)
         {
             _context = context;
+            _utilisateurs = utilisateurs;
         }
 
         public async Task<List<Adherent>> RechercherAsync(string? recherche)
@@ -62,7 +65,10 @@ namespace ElmaryghyHiba_MVC.Services
 
         public async Task<bool> ModifierAsync(AdherentEditViewModel model)
         {
-            var adherent = await _context.Adherents.FindAsync(model.Id);
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+
+            var adherent = await _context.Adherents.Include(a => a.Utilisateur)
+                .FirstOrDefaultAsync(a => a.Id == model.Id);
             if (adherent == null)
             {
                 return false;
@@ -74,6 +80,19 @@ namespace ElmaryghyHiba_MVC.Services
             adherent.Email = string.IsNullOrWhiteSpace(model.Email) ? null : model.Email.Trim();
 
             await _context.SaveChangesAsync();
+
+            // L'adhérent se connecte avec son téléphone : le compte doit suivre la fiche
+            if (adherent.Utilisateur != null && adherent.Utilisateur.UserName != model.Telephone)
+            {
+                adherent.Utilisateur.PhoneNumber = model.Telephone;
+                var resultat = await _utilisateurs.SetUserNameAsync(adherent.Utilisateur, model.Telephone);
+                if (!resultat.Succeeded)
+                {
+                    return false; // la transaction n'est pas validée : rien n'est enregistré
+                }
+            }
+
+            await transaction.CommitAsync();
             return true;
         }
 

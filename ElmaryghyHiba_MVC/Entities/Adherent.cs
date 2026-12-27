@@ -1,4 +1,4 @@
-﻿namespace ElmaryghyHiba_MVC.Entities
+namespace ElmaryghyHiba_MVC.Entities
 {
     public class Adherent
     {
@@ -9,7 +9,10 @@
         public string? Email { get; set; }
         public DateTime DateInscription { get; set; } = DateTime.UtcNow;
         public bool EstActif { get; set; } = true;
+
+        /// <summary>Compte de connexion : vide tant que l'adhérent n'a pas activé son compte.</summary>
         public string? UtilisateurId { get; set; }
+        public Utilisateur? Utilisateur { get; set; }
 
         public ICollection<Abonnement> Abonnements { get; set; } = new List<Abonnement>();
         public ICollection<Paiement> Paiements { get; set; } = new List<Paiement>();

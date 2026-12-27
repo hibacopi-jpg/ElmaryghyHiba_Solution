@@ -6,14 +6,14 @@ namespace ElmaryghyHiba_MVC.Controllers
 {
     public class HomeController : Controller
     {
+        // Page d'accueil : envoie chaque personne vers son espace
         public IActionResult Index()
         {
-            return View();
-        }
-
-        public IActionResult Privacy()
-        {
-            return View();
+            if (User.IsInRole(Roles.Gerant))
+            {
+                return RedirectToAction("Index", "Adherents");
+            }
+            return RedirectToAction("Login", "Account");
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

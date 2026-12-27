@@ -1,10 +1,13 @@
+using ElmaryghyHiba_MVC.Models;
 using ElmaryghyHiba_MVC.Services;
 using ElmaryghyHiba_MVC.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ElmaryghyHiba_MVC.Controllers
 {
     // EG09 : enregistrer un paiement - EG10 : historique - EG12 : impayés - EG20 : export CSV
+    [Authorize(Roles = Roles.Gerant)]
     public class PaiementsController : Controller
     {
         private readonly IPaiementService _paiements;

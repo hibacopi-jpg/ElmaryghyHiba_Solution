@@ -1,10 +1,11 @@
 using ElmaryghyHiba_MVC.Entities;
 using ElmaryghyHiba_MVC.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace ElmaryghyHiba_MVC.Data
 {
-    public class GymDbContext : DbContext
+    public class GymDbContext : IdentityDbContext<Utilisateur>
     {
         public GymDbContext(DbContextOptions<GymDbContext> options) : base(options)
         {
@@ -42,6 +43,13 @@ namespace ElmaryghyHiba_MVC.Data
             modelBuilder.Entity<Adherent>()
                 .HasIndex(a => a.Telephone)
                 .IsUnique();
+
+            // Relation 1 - 0..1 entre le compte de connexion et la fiche adhérent
+            modelBuilder.Entity<Adherent>()
+                .HasOne(a => a.Utilisateur)
+                .WithOne(u => u.Adherent)
+                .HasForeignKey<Adherent>(a => a.UtilisateurId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Noms uniques dans le catalogue
             modelBuilder.Entity<TypeAbonnement>().Property(t => t.Libelle).HasMaxLength(50);

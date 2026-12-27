@@ -1,7 +1,17 @@
-<ul class="navbar-nav me-auto">
-    <li class="nav-item"><a class="nav-link" asp-controller="Adherents" asp-action="Index">Adhérents</a></li>
-    <li class="nav-item"><a class="nav-link" asp-controller="Abonnements" asp-action="Index">Abonnements</a></li>
-    <li class="nav-item"><a class="nav-link" asp-controller="Paiements" asp-action="Index">Paiements</a></li>
-    <li class="nav-item"><a class="nav-link" asp-controller="TypesAbonnement" asp-action="Index">Types</a></li>
-    <li class="nav-item"><a class="nav-link" asp-controller="Activites" asp-action="Index">Activités</a></li>
-</ul>
+@if (User.IsInRole(Roles.Gerant))
+{
+    <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" asp-controller="Adherents" asp-action="Index">Adhérents</a></li>
+        <li class="nav-item"><a class="nav-link" asp-controller="Abonnements" asp-action="Index">Abonnements</a></li>
+        <li class="nav-item"><a class="nav-link" asp-controller="Paiements" asp-action="Index">Paiements</a></li>
+        <li class="nav-item"><a class="nav-link" asp-controller="TypesAbonnement" asp-action="Index">Types</a></li>
+        <li class="nav-item"><a class="nav-link" asp-controller="Activites" asp-action="Index">Activités</a></li>
+    </ul>
+}
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <form asp-controller="Account" asp-action="Logout" method="post" class="d-flex align-items-center gap-2 ms-auto">
+        <span class="text-white-50 small">@User.Identity.Name</span>
+        <button class="btn btn-sm btn-outline-light">Déconnexion</button>
+    </form>
+}
