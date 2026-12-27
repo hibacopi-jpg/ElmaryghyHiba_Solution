@@ -1,4 +1,4 @@
-﻿@model IEnumerable<ElmaryghyHiba_MVC.Entities.Adherent>
+@model IEnumerable<ElmaryghyHiba_MVC.Entities.Adherent>
 
 @{
     ViewData["Title"] = "Adhérents";
@@ -6,12 +6,7 @@
 
 <h2>Liste des adhérents</h2>
 
-@if (TempData["Message"] != null)
-{
-    <div class="alert alert-success">@TempData["Message"]</div>
-}
-
-<div class="d-flex justify-content-between mb-3">
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
     <a asp-action="Create" class="btn btn-primary">+ Ajouter un adhérent</a>
 
     <form asp-action="Index" method="get" class="d-flex">
@@ -28,6 +23,7 @@
 }
 else
 {
+    <div class="table-responsive">
     <table class="table table-striped align-middle">
         <thead>
             <tr>
@@ -48,7 +44,7 @@ else
                     <td>@a.Prenom</td>
                     <td>@a.Telephone</td>
                     <td>@(a.Email ?? "-")</td>
-                    <td>@a.DateInscription.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                    <td>@HeureMaroc.DepuisUtc(a.DateInscription).ToString("dd/MM/yyyy")</td>
                     <td>
                         @if (a.EstActif)
                         {
@@ -60,6 +56,7 @@ else
                         }
                     </td>
                     <td>
+                        <a asp-action="Details" asp-route-id="@a.Id" class="btn btn-sm btn-primary">Fiche</a>
                         <a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-warning">Modifier</a>
 
                         <form asp-action="ChangerStatut" asp-route-id="@a.Id" method="post" class="d-inline">
@@ -80,4 +77,5 @@ else
             }
         </tbody>
     </table>
+    </div>
 }

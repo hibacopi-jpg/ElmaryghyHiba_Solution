@@ -1,36 +1,30 @@
-﻿using ElmaryghyHiba_MVC.Data;
-using ElmaryghyHiba_MVC.Entities;
+using ElmaryghyHiba_MVC.Services;
 using ElmaryghyHiba_MVC.ViewModels;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace ElmaryghyHiba_MVC.Controllers
 {
     public class AdherentsController : Controller
     {
-        private readonly GymDbContext _context;
+        private readonly IAdherentService _adherents;
 
-        public AdherentsController(GymDbContext context)
+        public AdherentsController(IAdherentService adherents)
         {
-            _context = context;
+            _adherents = adherents;
         }
 
         // Liste + recherche par nom, prénom ou téléphone (EG06)
         public async Task<IActionResult> Index(string? recherche)
         {
-            var query = _context.Adherents.AsQueryable();
-
-            if (!string.IsNullOrWhiteSpace(recherche))
-            {
-                recherche = recherche.Trim();
-                query = query.Where(a => a.Nom.Contains(recherche)
-                                      || a.Prenom.Contains(recherche)
-                                      || a.Telephone.Contains(recherche));
-            }
-
             ViewData["Recherche"] = recherche;
-            var adherents = await query.OrderBy(a => a.Nom).ToListAsync();
-            return View(adherents);
+            return View(await _adherents.RechercherAsync(recherche));
+        }
+
+        // Fiche complète de l'adhérent
+        public async Task<IActionResult> Details(int id)
+        {
+            var adherent = await _adherents.TrouverFicheAsync(id);
+            return adherent == null ? NotFound() : View(adherent);
         }
 
         // ---------- Ajouter (EG03) ----------
@@ -44,53 +38,36 @@ namespace ElmaryghyHiba_MVC.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(AdherentCreateViewModel model)
         {
-            if (await _context.Adherents.AnyAsync(a => a.Telephone == model.Telephone))
-            {
-                ModelState.AddModelError(nameof(model.Telephone),
-                    "Ce numéro de téléphone est déjà utilisé.");
-            }
-
+            await VerifierTelephoneAsync(model.Telephone);
             if (!ModelState.IsValid)
             {
                 return View(model);
             }
 
-            var adherent = new Adherent
-            {
-                Nom = model.Nom.Trim(),
-                Prenom = model.Prenom.Trim(),
-                Telephone = model.Telephone,
-                Email = string.IsNullOrWhiteSpace(model.Email) ? null : model.Email.Trim(),
-                DateInscription = DateTime.UtcNow,
-                EstActif = true
-            };
-
-            _context.Adherents.Add(adherent);
-            await _context.SaveChangesAsync();
+            var adherent = await _adherents.CreerAsync(model);
 
             TempData["Message"] = "Adhérent ajouté avec succès.";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Details), new { id = adherent.Id });
         }
 
         // ---------- Modifier (EG04) ----------
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
-            var adherent = await _context.Adherents.FindAsync(id);
+            var adherent = await _adherents.TrouverAsync(id);
             if (adherent == null)
             {
                 return NotFound();
             }
 
-            var model = new AdherentEditViewModel
+            return View(new AdherentEditViewModel
             {
                 Id = adherent.Id,
                 Nom = adherent.Nom,
                 Prenom = adherent.Prenom,
                 Telephone = adherent.Telephone,
                 Email = adherent.Email
-            };
-            return View(model);
+            });
         }
 
         [HttpPost]
@@ -102,33 +79,19 @@ namespace ElmaryghyHiba_MVC.Controllers
                 return BadRequest();
             }
 
-            // RG02 : téléphone unique (sauf pour l'adhérent lui-même)
-            if (await _context.Adherents.AnyAsync(a => a.Telephone == model.Telephone && a.Id != id))
-            {
-                ModelState.AddModelError(nameof(model.Telephone),
-                    "Ce numéro de téléphone est déjà utilisé.");
-            }
-
+            await VerifierTelephoneAsync(model.Telephone, id);
             if (!ModelState.IsValid)
             {
                 return View(model);
             }
 
-            var adherent = await _context.Adherents.FindAsync(id);
-            if (adherent == null)
+            if (!await _adherents.ModifierAsync(model))
             {
                 return NotFound();
             }
 
-            adherent.Nom = model.Nom.Trim();
-            adherent.Prenom = model.Prenom.Trim();
-            adherent.Telephone = model.Telephone;
-            adherent.Email = string.IsNullOrWhiteSpace(model.Email) ? null : model.Email.Trim();
-
-            await _context.SaveChangesAsync();
-
             TempData["Message"] = "Adhérent modifié avec succès.";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Details), new { id });
         }
 
         // ---------- Désactiver / Réactiver (EG05, RG14 : jamais de suppression) ----------
@@ -136,19 +99,24 @@ namespace ElmaryghyHiba_MVC.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ChangerStatut(int id)
         {
-            var adherent = await _context.Adherents.FindAsync(id);
+            var adherent = await _adherents.ChangerStatutAsync(id);
             if (adherent == null)
             {
                 return NotFound();
             }
 
-            adherent.EstActif = !adherent.EstActif;
-            await _context.SaveChangesAsync();
-
-            TempData["Message"] = adherent.EstActif
-                ? "Adhérent réactivé."
-                : "Adhérent désactivé.";
+            TempData["Message"] = adherent.EstActif ? "Adhérent réactivé." : "Adhérent désactivé.";
             return RedirectToAction(nameof(Index));
+        }
+
+        // RG02 : téléphone unique (sauf pour l'adhérent lui-même)
+        private async Task VerifierTelephoneAsync(string telephone, int? saufId = null)
+        {
+            if (await _adherents.TelephoneExisteAsync(telephone, saufId))
+            {
+                ModelState.AddModelError(nameof(AdherentCreateViewModel.Telephone),
+                    "Ce numéro de téléphone est déjà utilisé.");
+            }
         }
     }
 }

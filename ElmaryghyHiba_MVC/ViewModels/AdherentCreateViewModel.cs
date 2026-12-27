@@ -1,16 +1,16 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace ElmaryghyHiba_MVC.ViewModels
 {
     public class AdherentCreateViewModel
     {
         [Required(ErrorMessage = "Le nom est obligatoire.")]
-        [StringLength(50)]
+        [StringLength(50, ErrorMessage = "50 caractères maximum.")]
         [Display(Name = "Nom")]
         public string Nom { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Le prénom est obligatoire.")]
-        [StringLength(50)]
+        [StringLength(50, ErrorMessage = "50 caractères maximum.")]
         [Display(Name = "Prénom")]
         public string Prenom { get; set; } = string.Empty;
 

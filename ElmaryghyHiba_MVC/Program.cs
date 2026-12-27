@@ -1,22 +1,36 @@
 using ElmaryghyHiba_MVC.Data;
+using ElmaryghyHiba_MVC.Services;
 using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddControllersWithViews();
+// ---------- Services ----------
+builder.Services.AddControllersWithViews(options =>
+{
+    // Messages de saisie en français
+    var messages = options.ModelBindingMessageProvider;
+    messages.SetValueMustNotBeNullAccessor(_ => "Ce champ est obligatoire.");
+    messages.SetValueMustBeANumberAccessor(_ => "Saisissez un nombre.");
+    messages.SetAttemptedValueIsInvalidAccessor((valeur, _) => $"La valeur « {valeur} » est invalide.");
+    messages.SetValueIsInvalidAccessor(valeur => $"La valeur « {valeur} » est invalide.");
+});
+
 builder.Services.AddDbContext<GymDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("GymManagerConnection")));
+
+builder.Services.AddScoped<IAdherentService, AdherentService>();
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// ---------- Pipeline HTTP ----------
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
+app.UseRequestLocalization("fr-FR");
 app.UseRouting();
 
 app.UseAuthorization();
@@ -27,6 +41,5 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
 
 app.Run();
