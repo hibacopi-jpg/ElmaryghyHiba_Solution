@@ -35,13 +35,18 @@ namespace ElmaryghyHiba_MVC.Services
         public async Task<Adherent?> TrouverAsync(int id) => await _context.Adherents.FindAsync(id);
 
         public Task<Adherent?> TrouverFicheAsync(int id) =>
+            Fiches().FirstOrDefaultAsync(a => a.Id == id);
+
+        public Task<Adherent?> TrouverParUtilisateurAsync(string utilisateurId) =>
+            Fiches().FirstOrDefaultAsync(a => a.UtilisateurId == utilisateurId);
+
+        private IQueryable<Adherent> Fiches() =>
             _context.Adherents.AsNoTracking().AsSplitQuery()
                 .Include(a => a.Abonnements.OrderByDescending(b => b.DateDebut)).ThenInclude(b => b.TypeAbonnement)
                 .Include(a => a.Abonnements).ThenInclude(b => b.Paiements)
                 .Include(a => a.Paiements.OrderByDescending(p => p.DatePaiement))
                 .Include(a => a.HistoriqueAcces.OrderByDescending(h => h.DateHeure).Take(10))
-                .Include(a => a.QrCodes)
-                .FirstOrDefaultAsync(a => a.Id == id);
+                .Include(a => a.QrCodes);
 
         public Task<bool> TelephoneExisteAsync(string telephone, int? saufId = null) =>
             _context.Adherents.AnyAsync(a => a.Telephone == telephone && a.Id != saufId);

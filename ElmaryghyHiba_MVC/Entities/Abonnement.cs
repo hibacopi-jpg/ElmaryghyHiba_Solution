@@ -28,6 +28,20 @@ namespace ElmaryghyHiba_MVC.Entities
         /// <summary>Le jour est-il payé (couvert par un paiement validé) ?</summary>
         public bool EstPayeAu(DateTime jour) => Paiements.Any(p => p.Couvre(jour));
 
+        /// <summary>Dernier jour payé sans interruption à partir de ce jour, ou null si ce jour n'est pas payé.</summary>
+        public DateTime? PayeJusquAu(DateTime jour)
+        {
+            if (!EstPayeAu(jour))
+            {
+                return null;
+            }
+            while (jour < DateFin && EstPayeAu(jour.AddDays(1)))
+            {
+                jour = jour.AddDays(1);
+            }
+            return jour;
+        }
+
         /// <summary>RG08 : en cours, non suspendu et jour non payé.</summary>
         public bool EstImpayeAu(DateTime jour) =>
             DateDebut.Date <= jour.Date

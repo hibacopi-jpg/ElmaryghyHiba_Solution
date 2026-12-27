@@ -1,0 +1,31 @@
+@model ActivationOtpViewModel
+@{ ViewData["Title"] = "Activer mon compte"; }
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card">
+            <div class="card-body p-4">
+                <p class="text-muted mb-1">Étape 2 sur 3</p>
+                <h2 class="mb-3">Code de vérification</h2>
+                @if (ViewData["CodeSimule"] is string code)
+                {
+                    <div class="alert alert-info">SMS simulé. Votre code : <strong id="code-simule">@code</strong></div>
+                }
+                <p>Le code est valable 5 minutes, avec 3 essais.</p>
+                <form asp-action="Otp" asp-route-jeton="" method="post">
+                    <input type="hidden" asp-for="Jeton" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+                    <div class="mb-3">
+                        <label asp-for="Code" class="form-label"></label>
+                        <input asp-for="Code" class="form-control" inputmode="numeric" maxlength="6" autocomplete="one-time-code" />
+                        <span asp-validation-for="Code" class="text-danger"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Vérifier</button>
+                </form>
+                <a asp-action="Index" asp-route-jeton="@Model.Jeton" class="d-block text-center mt-3">Demander un nouveau code</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

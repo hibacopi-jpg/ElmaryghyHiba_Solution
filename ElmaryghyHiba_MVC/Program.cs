@@ -44,6 +44,10 @@ builder.Services.AddScoped<IAbonnementService, AbonnementService>();
 builder.Services.AddScoped<IPaiementService, PaiementService>();
 builder.Services.AddScoped<IQrCodeService, QrCodeService>();
 builder.Services.AddScoped<IAccesService, AccesService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.AddScoped<IActivationService, ActivationService>();
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<IOtpService, OtpSimuleService>(); // à remplacer pour de vrais SMS
 
 var app = builder.Build();
 

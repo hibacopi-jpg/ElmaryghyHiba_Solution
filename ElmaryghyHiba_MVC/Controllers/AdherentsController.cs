@@ -11,9 +11,14 @@ namespace ElmaryghyHiba_MVC.Controllers
     {
         private readonly IAdherentService _adherents;
         private readonly IQrCodeService _qrCodes;
+        private readonly IActivationService _activation;
+        private readonly IConfiguration _configuration;
 
-        public AdherentsController(IAdherentService adherents, IQrCodeService qrCodes)
+        public AdherentsController(IAdherentService adherents, IQrCodeService qrCodes,
+            IActivationService activation, IConfiguration configuration)
         {
+            _activation = activation;
+            _configuration = configuration;
             _qrCodes = qrCodes;
             _adherents = adherents;
         }
@@ -52,7 +57,7 @@ namespace ElmaryghyHiba_MVC.Controllers
             var adherent = await _adherents.CreerAsync(model);
 
             TempData["Message"] = "Adhérent ajouté avec succès.";
-            return RedirectToAction(nameof(Details), new { id = adherent.Id });
+            return await PreparerActivationAsync(adherent.Id);
         }
 
         // ---------- Modifier (EG04) ----------
@@ -112,6 +117,59 @@ namespace ElmaryghyHiba_MVC.Controllers
 
             TempData["Message"] = adherent.EstActif ? "Adhérent réactivé." : "Adhérent désactivé.";
             return RedirectToAction(nameof(Index));
+        }
+
+        // ---------- QR Code d'activation (EG13) ----------
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public Task<IActionResult> GenererActivation(int id) => PreparerActivationAsync(id);
+
+        [HttpGet]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<IActionResult> QrActivation(int id)
+        {
+            var adherent = await _adherents.TrouverAsync(id);
+            if (adherent == null)
+            {
+                return NotFound();
+            }
+
+            // Le jeton n'est connu qu'au moment de sa création (la base ne garde que son empreinte)
+            string? lien = null;
+            if (TempData.Peek("ActivationAdherent") is int adherentId && adherentId == id
+                && TempData.Peek("ActivationJeton") is string jeton
+                && await _activation.TrouverValideAsync(jeton) != null)
+            {
+                // UrlPublique sert si le téléphone doit passer par l'adresse réseau de l'ordinateur
+                var adresse = _configuration["GymManager:UrlPublique"];
+                if (string.IsNullOrWhiteSpace(adresse))
+                {
+                    adresse = $"{Request.Scheme}://{Request.Host}";
+                }
+                lien = adresse.TrimEnd('/') + Url.Action("Index", "Activation", new { jeton });
+            }
+
+            return View(new QrActivationViewModel
+            {
+                AdherentId = id,
+                NomComplet = $"{adherent.Prenom} {adherent.Nom}",
+                Lien = lien,
+                Image = lien == null ? null : _qrCodes.GenererImage(lien)
+            });
+        }
+
+        private async Task<IActionResult> PreparerActivationAsync(int id)
+        {
+            var jeton = await _activation.GenererJetonAsync(id);
+            if (jeton == null)
+            {
+                TempData["Erreur"] = "Activation impossible : compte déjà activé ou adhérent désactivé.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            TempData["ActivationAdherent"] = id;
+            TempData["ActivationJeton"] = jeton;
+            return RedirectToAction(nameof(QrActivation), new { id });
         }
 
         // ---------- QR Code personnel (EG19) ----------

@@ -1,0 +1,7 @@
+@{ ViewData["Title"] = "Lien non valable"; }
+
+<div class="alert alert-danger">
+    <h2 class="alert-heading">Activation refusée</h2>
+    <p class="mb-0">Ce QR Code d'activation est inconnu, déjà utilisé ou expiré (48 heures). Demandez-en un nouveau au gérant.</p>
+</div>
+<a asp-controller="Account" asp-action="Login" class="btn btn-primary">J'ai déjà un compte</a>

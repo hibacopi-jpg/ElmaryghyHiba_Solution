@@ -1,0 +1,83 @@
+@model EspaceClientViewModel
+@{
+    ViewData["Title"] = "Mon espace";
+    var a = Model.Abonnement;
+    var jour = HeureMaroc.Aujourdhui;
+}
+
+<h2>Bonjour @Model.Adherent.Prenom</h2>
+<a asp-action="MonQr" class="btn btn-primary btn-lg w-100 my-3">Afficher mon QR Code</a>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Mon abonnement</h5>
+                @if (a == null)
+                {
+                    <p class="mb-0">Aucun abonnement. Contactez le gérant.</p>
+                }
+                else
+                {
+                    <p class="mb-1"><strong>Type :</strong> @a.TypeAbonnement!.Libelle</p>
+                    <p class="mb-1"><strong>Statut :</strong> <partial name="_BadgeAbonnement" model="a" /></p>
+                    <p class="mb-1"><strong>Début :</strong> @a.DateDebut.ToString("dd/MM/yyyy")</p>
+                    <p class="mb-1"><strong>Fin :</strong> @a.DateFin.ToString("dd/MM/yyyy")</p>
+                    <p class="mb-0">
+                        <strong>Prochaine échéance :</strong>
+                        @if (a.StatutAu(jour) == StatutAbonnement.Expire)
+                        {
+                            <span class="text-danger">abonnement terminé, à renouveler</span>
+                        }
+                        else if (Model.ProchaineEcheance == null)
+                        {
+                            <span class="text-danger">paiement à faire maintenant</span>
+                        }
+                        else
+                        {
+                            <span>@Model.ProchaineEcheance.Value.ToString("dd/MM/yyyy")</span>
+                        }
+                    </p>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Mes informations</h5>
+                <p class="mb-1"><strong>Nom :</strong> @Model.Adherent.Prenom @Model.Adherent.Nom</p>
+                <p class="mb-1"><strong>Téléphone :</strong> @Model.Adherent.Telephone</p>
+                <p class="mb-1"><strong>E-mail :</strong> @(Model.Adherent.Email ?? "-")</p>
+                <p class="mb-3"><strong>Inscription :</strong> @HeureMaroc.DepuisUtc(Model.Adherent.DateInscription).ToString("dd/MM/yyyy")</p>
+                <p class="text-muted small mb-0">Une erreur ? Demandez au gérant de la corriger.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4>Mes paiements</h4>
+@if (Model.Adherent.Paiements.Count == 0)
+{
+    <p>Aucun paiement.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead><tr><th>Date</th><th>Période payée</th><th>Montant</th><th>Mode</th><th>Statut</th></tr></thead>
+            <tbody>
+                @foreach (var p in Model.Adherent.Paiements.OrderByDescending(p => p.DatePaiement))
+                {
+                    <tr>
+                        <td>@HeureMaroc.DepuisUtc(p.DatePaiement).ToString("dd/MM/yyyy")</td>
+                        <td>@p.PeriodeDebut.ToString("dd/MM/yyyy") - @p.PeriodeFin.ToString("dd/MM/yyyy")</td>
+                        <td>@p.Montant.ToString("N2") DH</td>
+                        <td>@p.ModePaiement.Texte()</td>
+                        <td>@p.Statut.Texte()</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

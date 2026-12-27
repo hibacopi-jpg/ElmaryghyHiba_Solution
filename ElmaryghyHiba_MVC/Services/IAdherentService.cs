@@ -11,6 +11,9 @@ namespace ElmaryghyHiba_MVC.Services
         /// <summary>Fiche complète : abonnements, paiements, derniers accès et QR Codes.</summary>
         Task<Adherent?> TrouverFicheAsync(int id);
 
+        /// <summary>Fiche complète liée à un compte de connexion (Espace Client).</summary>
+        Task<Adherent?> TrouverParUtilisateurAsync(string utilisateurId);
+
         /// <summary>RG02 : vérifie si le téléphone appartient déjà à un autre adhérent.</summary>
         Task<bool> TelephoneExisteAsync(string telephone, int? saufId = null);
 

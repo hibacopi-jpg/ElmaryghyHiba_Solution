@@ -11,7 +11,11 @@ namespace ElmaryghyHiba_MVC.Controllers
         {
             if (User.IsInRole(Roles.Gerant))
             {
-                return RedirectToAction("Index", "Adherents");
+                return RedirectToAction("Index", "Dashboard");
+            }
+            if (User.IsInRole(Roles.Adherent))
+            {
+                return RedirectToAction("Index", "EspaceClient");
             }
             return RedirectToAction("Login", "Account");
         }

@@ -1,0 +1,22 @@
+@model QrActivationViewModel
+@{ ViewData["Title"] = "QR Code d'activation"; }
+
+<div class="text-center">
+    <h2>QR Code d'activation</h2>
+    <p class="fs-5">@Model.NomComplet</p>
+    @if (Model.Lien != null)
+    {
+        <p>Demandez à l'adhérent de scanner ce code avec son téléphone. Il est valable 48 heures et ne sert qu'une fois.</p>
+        <img src="@Model.Image" alt="QR Code d'activation" class="qr-image border rounded" />
+        <p class="mt-3 mb-1">Ou ouvrez ce lien :</p>
+        <a href="@Model.Lien" target="_blank" class="text-break small" id="lien-activation">@Model.Lien</a>
+    }
+    else
+    {
+        <p>Pour des raisons de sécurité, un QR déjà créé ne peut pas être réaffiché. Créez-en un nouveau : l'ancien ne marchera plus.</p>
+        <form asp-action="GenererActivation" asp-route-id="@Model.AdherentId" method="post">
+            <button class="btn btn-primary">Créer un nouveau QR d'activation</button>
+        </form>
+    }
+    <div class="mt-4"><a asp-action="Details" asp-route-id="@Model.AdherentId" class="btn btn-outline-secondary">Aller à la fiche</a></div>
+</div>

@@ -31,6 +31,7 @@
         <p class="mb-1"><strong>Téléphone :</strong> @Model.Telephone</p>
         <p class="mb-1"><strong>E-mail :</strong> @(Model.Email ?? "-")</p>
         <p class="mb-1"><strong>Inscription :</strong> @HeureMaroc.DepuisUtc(Model.DateInscription).ToString("dd/MM/yyyy")</p>
+        <p class="mb-1"><strong>Compte client :</strong> @(Model.UtilisateurId == null ? "pas encore activé" : "activé")</p>
         <p class="mb-3">
             <strong>QR Code personnel :</strong>
             @(qrValide ? "valide" : Model.QrCodes.Count > 0 ? "révoqué" : "sera créé à l'activation du compte")
@@ -40,6 +41,10 @@
             <form asp-action="RevoquerQr" asp-route-id="@Model.Id" method="post" class="d-inline">
                 <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Révoquer ce QR Code ? Il sera refusé au prochain scan.');">Révoquer le QR</button>
             </form>
+        }
+        @if (Model.UtilisateurId == null && Model.EstActif)
+        {
+            <a asp-action="QrActivation" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">QR d'activation du compte</a>
         }
         @if (Model.UtilisateurId != null)
         {

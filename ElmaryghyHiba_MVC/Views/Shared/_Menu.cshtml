@@ -1,6 +1,7 @@
 @if (User.IsInRole(Roles.Gerant))
 {
     <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" asp-controller="Dashboard" asp-action="Index">Tableau de bord</a></li>
         <li class="nav-item"><a class="nav-link" asp-controller="Adherents" asp-action="Index">Adhérents</a></li>
         <li class="nav-item"><a class="nav-link" asp-controller="Abonnements" asp-action="Index">Abonnements</a></li>
         <li class="nav-item"><a class="nav-link" asp-controller="Paiements" asp-action="Index">Paiements</a></li>
@@ -8,6 +9,13 @@
         <li class="nav-item"><a class="nav-link" asp-controller="Acces" asp-action="Index">Accès</a></li>
         <li class="nav-item"><a class="nav-link" asp-controller="TypesAbonnement" asp-action="Index">Types</a></li>
         <li class="nav-item"><a class="nav-link" asp-controller="Activites" asp-action="Index">Activités</a></li>
+    </ul>
+}
+@if (User.IsInRole(Roles.Adherent))
+{
+    <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" asp-controller="EspaceClient" asp-action="Index">Mon espace</a></li>
+        <li class="nav-item"><a class="nav-link" asp-controller="EspaceClient" asp-action="MonQr">Mon QR Code</a></li>
     </ul>
 }
 @if (User.Identity?.IsAuthenticated == true)
