@@ -1,6 +1,7 @@
 @model ElmaryghyHiba_MVC.Entities.Adherent
 @{
     ViewData["Title"] = $"{Model.Prenom} {Model.Nom}";
+    var qrValide = Model.QrCodes.Any(q => !q.EstRevoque);
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -15,7 +16,10 @@
             <span class="badge bg-secondary fs-6">Désactivé</span>
         }
     </h2>
-    <div>
+    <div class="d-flex flex-wrap gap-2">
+        <form asp-controller="Acces" asp-action="ControleManuel" asp-route-adherentId="@Model.Id" method="post">
+            <button class="btn btn-primary">Contrôle manuel</button>
+        </form>
         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Modifier</a>
         <a asp-action="Index" class="btn btn-outline-secondary">Retour à la liste</a>
     </div>
@@ -26,7 +30,23 @@
         <h5 class="card-title">Informations</h5>
         <p class="mb-1"><strong>Téléphone :</strong> @Model.Telephone</p>
         <p class="mb-1"><strong>E-mail :</strong> @(Model.Email ?? "-")</p>
-        <p class="mb-0"><strong>Inscription :</strong> @HeureMaroc.DepuisUtc(Model.DateInscription).ToString("dd/MM/yyyy")</p>
+        <p class="mb-1"><strong>Inscription :</strong> @HeureMaroc.DepuisUtc(Model.DateInscription).ToString("dd/MM/yyyy")</p>
+        <p class="mb-3">
+            <strong>QR Code personnel :</strong>
+            @(qrValide ? "valide" : Model.QrCodes.Count > 0 ? "révoqué" : "sera créé à l'activation du compte")
+        </p>
+        @if (qrValide)
+        {
+            <form asp-action="RevoquerQr" asp-route-id="@Model.Id" method="post" class="d-inline">
+                <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Révoquer ce QR Code ? Il sera refusé au prochain scan.');">Révoquer le QR</button>
+            </form>
+        }
+        @if (Model.UtilisateurId != null)
+        {
+            <form asp-action="RegenererQr" asp-route-id="@Model.Id" method="post" class="d-inline">
+                <button class="btn btn-sm btn-outline-primary" onclick="return confirm('Créer un nouveau QR Code ? L\'ancien ne marchera plus.');">Régénérer le QR</button>
+            </form>
+        }
     </div>
 </div>
 
@@ -117,4 +137,14 @@ else
             </tbody>
         </table>
     </div>
+}
+
+<h4>Derniers accès</h4>
+@if (Model.HistoriqueAcces.Count == 0)
+{
+    <p>Aucun accès.</p>
+}
+else
+{
+    <partial name="_TableauAcces" model="Model.HistoriqueAcces.OrderByDescending(h => h.DateHeure)" />
 }

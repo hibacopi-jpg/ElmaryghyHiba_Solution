@@ -51,6 +51,15 @@ namespace ElmaryghyHiba_MVC.Data
                 .HasForeignKey<Adherent>(a => a.UtilisateurId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // Empreintes SHA-256 des jetons : 64 caractères, uniques, recherche rapide
+            modelBuilder.Entity<QrCodePersonnel>().Property(q => q.JetonHash).HasMaxLength(64);
+            modelBuilder.Entity<QrCodePersonnel>().HasIndex(q => q.JetonHash).IsUnique();
+            modelBuilder.Entity<TokenActivation>().Property(t => t.JetonHash).HasMaxLength(64);
+            modelBuilder.Entity<TokenActivation>().HasIndex(t => t.JetonHash).IsUnique();
+
+            // Historique trié et filtré par date
+            modelBuilder.Entity<Acces>().HasIndex(a => a.DateHeure);
+
             // Noms uniques dans le catalogue
             modelBuilder.Entity<TypeAbonnement>().Property(t => t.Libelle).HasMaxLength(50);
             modelBuilder.Entity<TypeAbonnement>().HasIndex(t => t.Libelle).IsUnique();

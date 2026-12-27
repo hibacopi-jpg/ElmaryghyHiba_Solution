@@ -88,6 +88,8 @@ namespace ElmaryghyHiba_MVC.Migrations
 
                     b.HasIndex("AdherentId");
 
+                    b.HasIndex("DateHeure");
+
                     b.ToTable("Acces");
                 });
 
@@ -220,13 +222,21 @@ namespace ElmaryghyHiba_MVC.Migrations
                     b.Property<bool>("EstRevoque")
                         .HasColumnType("bit");
 
-                    b.Property<string>("JetonHash")
+                    b.Property<string>("JetonChiffre")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("JetonHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("AdherentId");
+
+                    b.HasIndex("JetonHash")
+                        .IsUnique();
 
                     b.ToTable("QrCodes");
                 });
@@ -250,11 +260,15 @@ namespace ElmaryghyHiba_MVC.Migrations
 
                     b.Property<string>("JetonHash")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("AdherentId");
+
+                    b.HasIndex("JetonHash")
+                        .IsUnique();
 
                     b.ToTable("TokensActivation");
                 });

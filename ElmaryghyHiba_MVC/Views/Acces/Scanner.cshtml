@@ -1,0 +1,36 @@
+@{ ViewData["Title"] = "Scanner un QR Code"; }
+
+<h2 class="text-center">Contrôle d'accès</h2>
+<p class="text-center text-muted">Présentez le QR Code personnel de l'adhérent devant la caméra.</p>
+
+<div id="lecteur" class="mb-3"></div>
+<div id="erreur-camera" class="alert alert-warning d-none" role="alert"></div>
+<div class="text-center mb-4">
+    <button type="button" id="demarrer" class="btn btn-primary btn-lg">Démarrer la caméra</button>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-body">
+                <h5>La caméra ne marche pas ?</h5>
+                <form asp-action="Scanner" method="post" id="formulaire-scan">
+                    <label for="jeton" class="form-label">Saisissez le jeton affiché sous le QR Code</label>
+                    <div class="input-group">
+                        <input id="jeton" name="jeton" class="form-control" autocomplete="off" required />
+                        <button class="btn btn-success">Contrôler</button>
+                    </div>
+                </form>
+                <p class="mt-3 mb-0">
+                    Client sans téléphone ? <a asp-controller="Adherents" asp-action="Index">Recherchez-le</a>,
+                    ouvrez sa fiche, puis cliquez sur « Contrôle manuel ».
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/html5-qrcode/html5-qrcode.min.js"></script>
+    <script src="~/js/scan.js" asp-append-version="true"></script>
+}

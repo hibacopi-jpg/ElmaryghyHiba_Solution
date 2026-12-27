@@ -1,0 +1,90 @@
+using System.Security.Cryptography;
+using System.Text;
+using ElmaryghyHiba_MVC.Data;
+using ElmaryghyHiba_MVC.Entities;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore;
+using QRCoder;
+
+namespace ElmaryghyHiba_MVC.Services
+{
+    public class QrCodeService : IQrCodeService
+    {
+        private readonly GymDbContext _context;
+        private readonly IDataProtector _protecteur;
+        private readonly ILogger<QrCodeService> _logger;
+
+        public QrCodeService(GymDbContext context, IDataProtectionProvider protection, ILogger<QrCodeService> logger)
+        {
+            _context = context;
+            _protecteur = protection.CreateProtector("GymManager.QrPersonnel");
+            _logger = logger;
+        }
+
+        public string GenererJeton() => WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
+
+        public string Hacher(string jeton) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(jeton)));
+
+        public string GenererImage(string contenu)
+        {
+            using var donnees = QRCodeGenerator.GenerateQrCode(contenu, QRCodeGenerator.ECCLevel.M);
+            var png = new PngByteQRCode(donnees).GetGraphic(10);
+            return "data:image/png;base64," + Convert.ToBase64String(png);
+        }
+
+        public async Task CreerQrPersonnelAsync(int adherentId)
+        {
+            await MarquerRevoquesAsync(adherentId);
+
+            var jeton = GenererJeton();
+            _context.QrCodes.Add(new QrCodePersonnel
+            {
+                AdherentId = adherentId,
+                // Le hash sert au contrôle ; la version chiffrée sert à réafficher le QR à son propriétaire
+                JetonHash = Hacher(jeton),
+                JetonChiffre = _protecteur.Protect(jeton),
+                DateCreation = DateTime.UtcNow
+            });
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task RevoquerAsync(int adherentId)
+        {
+            await MarquerRevoquesAsync(adherentId);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<string?> LireJetonPersonnelAsync(int adherentId)
+        {
+            var qr = await _context.QrCodes.AsNoTracking()
+                .Where(q => q.AdherentId == adherentId && !q.EstRevoque)
+                .OrderByDescending(q => q.Id)
+                .FirstOrDefaultAsync();
+            if (qr == null)
+            {
+                return null;
+            }
+
+            try
+            {
+                return _protecteur.Unprotect(qr.JetonChiffre);
+            }
+            catch (CryptographicException ex)
+            {
+                // Arrive si la base est déplacée sur un autre ordinateur : il faut régénérer le QR
+                _logger.LogWarning(ex, "QR personnel {Id} illisible sur cet ordinateur.", qr.Id);
+                return null;
+            }
+        }
+
+        private async Task MarquerRevoquesAsync(int adherentId)
+        {
+            foreach (var qr in await _context.QrCodes
+                         .Where(q => q.AdherentId == adherentId && !q.EstRevoque).ToListAsync())
+            {
+                qr.EstRevoque = true;
+            }
+        }
+    }
+}

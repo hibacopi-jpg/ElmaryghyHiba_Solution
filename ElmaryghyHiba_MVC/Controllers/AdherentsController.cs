@@ -10,9 +10,11 @@ namespace ElmaryghyHiba_MVC.Controllers
     public class AdherentsController : Controller
     {
         private readonly IAdherentService _adherents;
+        private readonly IQrCodeService _qrCodes;
 
-        public AdherentsController(IAdherentService adherents)
+        public AdherentsController(IAdherentService adherents, IQrCodeService qrCodes)
         {
+            _qrCodes = qrCodes;
             _adherents = adherents;
         }
 
@@ -110,6 +112,33 @@ namespace ElmaryghyHiba_MVC.Controllers
 
             TempData["Message"] = adherent.EstActif ? "Adhérent réactivé." : "Adhérent désactivé.";
             return RedirectToAction(nameof(Index));
+        }
+
+        // ---------- QR Code personnel (EG19) ----------
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RevoquerQr(int id)
+        {
+            await _qrCodes.RevoquerAsync(id);
+            TempData["Message"] = "QR Code révoqué. Il sera refusé au prochain scan.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RegenererQr(int id)
+        {
+            var adherent = await _adherents.TrouverAsync(id);
+            if (adherent?.UtilisateurId == null)
+            {
+                TempData["Erreur"] = "L'adhérent doit d'abord activer son compte.";
+            }
+            else
+            {
+                await _qrCodes.CreerQrPersonnelAsync(id);
+                TempData["Message"] = "Nouveau QR Code créé. L'adhérent le verra dans son espace.";
+            }
+            return RedirectToAction(nameof(Details), new { id });
         }
 
         // RG02 : téléphone unique (sauf pour l'adhérent lui-même)

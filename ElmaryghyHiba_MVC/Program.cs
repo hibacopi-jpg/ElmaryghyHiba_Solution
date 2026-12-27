@@ -42,6 +42,8 @@ builder.Services.AddScoped<IAdherentService, AdherentService>();
 builder.Services.AddScoped<ICatalogueService, CatalogueService>();
 builder.Services.AddScoped<IAbonnementService, AbonnementService>();
 builder.Services.AddScoped<IPaiementService, PaiementService>();
+builder.Services.AddScoped<IQrCodeService, QrCodeService>();
+builder.Services.AddScoped<IAccesService, AccesService>();
 
 var app = builder.Build();
 
