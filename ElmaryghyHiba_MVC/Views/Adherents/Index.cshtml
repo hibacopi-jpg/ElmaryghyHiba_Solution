@@ -11,15 +11,24 @@
     <div class="alert alert-success">@TempData["Message"]</div>
 }
 
-<a asp-action="Create" class="btn btn-primary mb-3">+ Ajouter un adhérent</a>
+<div class="d-flex justify-content-between mb-3">
+    <a asp-action="Create" class="btn btn-primary">+ Ajouter un adhérent</a>
+
+    <form asp-action="Index" method="get" class="d-flex">
+        <input name="recherche" value="@ViewData["Recherche"]" class="form-control me-2"
+               placeholder="Nom ou téléphone" />
+        <button type="submit" class="btn btn-outline-primary">Rechercher</button>
+        <a asp-action="Index" class="btn btn-outline-secondary ms-2">Tout</a>
+    </form>
+</div>
 
 @if (!Model.Any())
 {
-    <p>Aucun adhérent pour le moment.</p>
+    <p>Aucun adhérent trouvé.</p>
 }
 else
 {
-    <table class="table table-striped">
+    <table class="table table-striped align-middle">
         <thead>
             <tr>
                 <th>Nom</th>
@@ -28,6 +37,7 @@ else
                 <th>E-mail</th>
                 <th>Date d'inscription</th>
                 <th>Statut</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -48,6 +58,23 @@ else
                         {
                             <span class="badge bg-secondary">Désactivé</span>
                         }
+                    </td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-warning">Modifier</a>
+
+                        <form asp-action="ChangerStatut" asp-route-id="@a.Id" method="post" class="d-inline">
+                            @if (a.EstActif)
+                            {
+                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                        onclick="return confirm('Désactiver cet adhérent ?');">
+                                    Désactiver
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="submit" class="btn btn-sm btn-outline-success">Réactiver</button>
+                            }
+                        </form>
                     </td>
                 </tr>
             }
