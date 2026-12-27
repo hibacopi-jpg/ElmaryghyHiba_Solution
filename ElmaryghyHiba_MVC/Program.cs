@@ -20,6 +20,8 @@ builder.Services.AddDbContext<GymDbContext>(options =>
 
 builder.Services.AddScoped<IAdherentService, AdherentService>();
 builder.Services.AddScoped<ICatalogueService, CatalogueService>();
+builder.Services.AddScoped<IAbonnementService, AbonnementService>();
+builder.Services.AddScoped<IPaiementService, PaiementService>();
 
 var app = builder.Build();
 

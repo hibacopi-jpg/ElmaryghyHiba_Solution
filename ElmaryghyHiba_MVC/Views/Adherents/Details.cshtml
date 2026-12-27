@@ -29,3 +29,92 @@
         <p class="mb-0"><strong>Inscription :</strong> @HeureMaroc.DepuisUtc(Model.DateInscription).ToString("dd/MM/yyyy")</p>
     </div>
 </div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h4 class="mb-0">Abonnements</h4>
+    @if (Model.EstActif)
+    {
+        <a asp-controller="Abonnements" asp-action="Create" asp-route-adherentId="@Model.Id" class="btn btn-sm btn-primary">+ Nouvel abonnement</a>
+    }
+</div>
+@if (Model.Abonnements.Count == 0)
+{
+    <p>Aucun abonnement.</p>
+}
+else
+{
+    <div class="table-responsive mb-4">
+        <table class="table table-striped">
+            <thead><tr><th>Type</th><th>Début</th><th>Fin</th><th>Prix</th><th>Statut</th><th>Actions</th></tr></thead>
+            <tbody>
+                @foreach (var a in Model.Abonnements.OrderByDescending(a => a.DateDebut))
+                {
+                    var statut = a.StatutAu(HeureMaroc.Aujourdhui);
+                    <tr>
+                        <td>@a.TypeAbonnement!.Libelle</td>
+                        <td>@a.DateDebut.ToString("dd/MM/yyyy")</td>
+                        <td>@a.DateFin.ToString("dd/MM/yyyy")</td>
+                        <td>@a.Prix.ToString("N2") DH</td>
+                        <td>
+                            <partial name="_BadgeAbonnement" model="a" />
+                            @if (a.EstImpayeAu(HeureMaroc.Aujourdhui))
+                            {
+                                <span class="badge bg-danger">Impayé</span>
+                            }
+                        </td>
+                        <td class="text-nowrap">
+                            <a asp-controller="Paiements" asp-action="Create" asp-route-abonnementId="@a.Id" class="btn btn-sm btn-success">Payer</a>
+                            <a asp-controller="Abonnements" asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-warning">Modifier</a>
+                            @if (statut == StatutAbonnement.Suspendu)
+                            {
+                                <form asp-controller="Abonnements" asp-action="Reactiver" asp-route-id="@a.Id" asp-route-adherentId="@Model.Id" method="post" class="d-inline">
+                                    <button class="btn btn-sm btn-outline-success">Lever la suspension</button>
+                                </form>
+                            }
+                            else if (statut != StatutAbonnement.Expire)
+                            {
+                                <form asp-controller="Abonnements" asp-action="Suspendre" asp-route-id="@a.Id" asp-route-adherentId="@Model.Id" method="post" class="d-inline">
+                                    <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Suspendre cet abonnement ?');">Suspendre</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<h4>Paiements</h4>
+@if (Model.Paiements.Count == 0)
+{
+    <p>Aucun paiement.</p>
+}
+else
+{
+    <div class="table-responsive mb-4">
+        <table class="table table-striped">
+            <thead><tr><th>Date</th><th>Période payée</th><th>Montant</th><th>Mode</th><th>Statut</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var p in Model.Paiements.OrderByDescending(p => p.DatePaiement))
+                {
+                    <tr>
+                        <td>@HeureMaroc.DepuisUtc(p.DatePaiement).ToString("dd/MM/yyyy")</td>
+                        <td>@p.PeriodeDebut.ToString("dd/MM/yyyy") - @p.PeriodeFin.ToString("dd/MM/yyyy")</td>
+                        <td>@p.Montant.ToString("N2") DH</td>
+                        <td>@p.ModePaiement.Texte()</td>
+                        <td><span class="badge @(p.Statut == StatutPaiement.Valide ? "bg-success" : "bg-secondary")">@p.Statut.Texte()</span></td>
+                        <td>
+                            @if (p.Statut == StatutPaiement.Valide)
+                            {
+                                <form asp-controller="Paiements" asp-action="Annuler" asp-route-id="@p.Id" asp-route-adherentId="@Model.Id" method="post">
+                                    <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Annuler ce paiement ?');">Annuler</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

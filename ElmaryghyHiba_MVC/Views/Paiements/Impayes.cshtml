@@ -1,0 +1,34 @@
+@model List<Abonnement>
+@{ ViewData["Title"] = "Impayés"; }
+
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+    <h2 class="mb-0">Impayés</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">Historique des paiements</a>
+</div>
+<p>Abonnements en cours, non suspendus, dont la date d'aujourd'hui n'est couverte par aucun paiement validé.</p>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-success">Aucun impayé : tout est à jour.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead><tr><th>Adhérent</th><th>Téléphone</th><th>Type</th><th>Abonnement</th><th>Prix</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td><a asp-controller="Adherents" asp-action="Details" asp-route-id="@a.AdherentId">@a.Adherent!.Prenom @a.Adherent.Nom</a></td>
+                        <td>@a.Adherent!.Telephone</td>
+                        <td>@a.TypeAbonnement!.Libelle</td>
+                        <td>@a.DateDebut.ToString("dd/MM/yyyy") - @a.DateFin.ToString("dd/MM/yyyy")</td>
+                        <td>@a.Prix.ToString("N2") DH</td>
+                        <td><a asp-action="Create" asp-route-abonnementId="@a.Id" class="btn btn-sm btn-success">Payer</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
