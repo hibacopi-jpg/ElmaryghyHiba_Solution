@@ -1,0 +1,38 @@
+@model AccesIndexViewModel
+@{
+    ViewData["Title"] = "Historique des accès";
+    var total = Model.Suite.Total;
+}
+<header class="barre-titre"><h1>Historique des accès</h1></header>
+<form class="filtres" method="get" data-filtres>
+  <div class="champ grand"><label for="f-q">Nom ou code</label><input id="f-q" asp-for="Q" type="search" autocomplete="off"></div>
+  <div class="champ"><label for="f-du">Du</label><input id="f-du" asp-for="Du" type="date"></div>
+  <div class="champ"><label for="f-au">Au</label><input id="f-au" asp-for="Au" type="date"></div>
+  <div class="champ"><label for="f-resultat">Résultat</label><select id="f-resultat" asp-for="Resultat"><option value="">Tous</option><option value="oui">Autorisés</option><option value="non">Refusés</option></select></div>
+</form>
+<p class="compte" role="status" data-zone="compte">@if (Model.Du > Model.Au){<text>La date de fin est avant la date de début.</text>}else{<text>@total @(total > 1 ? "contrôles" : "contrôle"), dont @Model.Refuses @(Model.Refuses > 1 ? "refusés" : "refusé")</text>}</p>
+<div data-liste data-zone="liste">
+@if (total == 0)
+{
+  <p class="vide">Aucun contrôle ne correspond aux filtres.</p>
+}
+else
+{
+  <table class="tableau dense">
+    <thead><tr><th scope="col" class="nombre">Date</th><th scope="col" class="principal">Adhérent</th><th scope="col">Résultat</th><th scope="col">Motif</th><th scope="col">Contrôle</th></tr></thead>
+    <tbody>
+    @foreach (var x in Model.Lignes)
+    {
+      <tr>
+        <td data-l="Date" class="nombre">@Affichage.Moment(HeureMaroc.DepuisUtc(x.DateHeure))</td>
+        <td data-l="Adhérent" class="principal">@if (x.Adherent == null){<text>Inconnu </text><span class="note">@x.CodeInconnu</span>}else{<a asp-controller="Adherents" asp-action="Details" asp-route-id="@x.AdherentId">@x.Adherent.Prenom @x.Adherent.Nom</a>}</td>
+        <td data-l="Résultat"><partial name="_BadgeAcces" model="x" /></td>
+        <td data-l="Motif">@x.Motif</td>
+        <td data-l="Contrôle">@x.TypeControle@if (x.EstSimulation){<text> </text><span class="note">Simulation</span>}</td>
+      </tr>
+    }
+    </tbody>
+  </table>
+  <partial name="_Suite" model="Model.Suite" />
+}
+</div>

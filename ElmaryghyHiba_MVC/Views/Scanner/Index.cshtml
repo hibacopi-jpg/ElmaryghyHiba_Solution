@@ -1,0 +1,38 @@
+@model ScannerViewModel
+@{
+    ViewData["Title"] = "Scanner";
+}
+<header class="barre-titre"><h1>Scanner</h1></header>
+<div class="scanner" data-controler="@Url.Action("Controler")" data-essayer="@Url.Action("Essayer")">
+  <section class="resultat" data-resultat aria-live="assertive"><p class="resultat-attente">Présentez un QR Code</p></section>
+  <section class="bloc scanner-outils">
+    <div id="lecteur" class="lecteur" hidden></div>
+    <p class="erreur" role="alert" data-erreur-camera hidden></p>
+    <button class="bouton bouton-plein" type="button" data-camera>Démarrer la caméra</button>
+    <form class="saisie-code" data-saisie>
+      <div class="champ"><label for="s-code">Code écrit sous le QR</label><input id="s-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Z7-" maxlength="100" required></div>
+      <button class="bouton bouton-noir" type="submit">Vérifier</button>
+    </form>
+    <div class="champ"><label for="s-image">Ou lire une image du QR Code</label><input id="s-image" type="file" accept="image/*"></div>
+  </section>
+  <details class="bloc essais" data-essais>
+    <summary>Outils de démonstration</summary>
+    <p class="aide">Choisissez un moment, puis un adhérent. Le contrôle est enregistré avec la mention « Simulation ».</p>
+    <div class="filtres">
+      <div class="champ"><label for="s-jour">Jour du contrôle</label><select id="s-jour"><option value="">Maintenant</option>@foreach (var j in Model.Jours){<option value="@Affichage.DateChamp(j.Date)">@j.Texte</option>}</select></div>
+      <div class="champ"><label for="s-heure">Heure</label><input id="s-heure" type="time" value="18:00"></div>
+    </div>
+    <div class="liste-essais" data-liste-essais>
+      @foreach (var e in Model.Essais)
+      {
+        <button type="button" data-adherent="@e.Id"><span>@e.Cas</span><strong>@e.Nom</strong></button>
+      }
+      <button type="button" data-adherent=""><span>QR inconnu</span><strong>CODE-INCONNU</strong></button>
+    </div>
+  </details>
+</div>
+
+@section Scripts {
+  <script src="~/lib/html5-qrcode/html5-qrcode.min.js"></script>
+  <script src="~/js/scanner.js" asp-append-version="true"></script>
+}

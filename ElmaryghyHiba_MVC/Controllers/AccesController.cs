@@ -16,6 +16,9 @@ namespace ElmaryghyHiba_MVC.Controllers
             _acces = acces;
         }
 
+        public async Task<IActionResult> Index(string? q, DateTime? du, DateTime? au, string? resultat, int? nombre) =>
+            View(await _acces.ListerAsync(q, du, au, resultat, nombre));
+
         /// <summary>Même contrôle que le scan, lancé depuis la fiche d'une personne sans téléphone.</summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
