@@ -45,6 +45,8 @@ L'adresse est `https://localhost:7223`.
 
 ### Et la base ?
 
+Elle s'appelle `DB_ElmaryghyHiba`, sur SQL Server LocalDB.
+
 Au démarrage, l'application applique elle-même les migrations manquantes. Elle ajoute les données de démonstration seulement si les tables sont vides. Vos données ne sont jamais effacées.
 
 Pour montrer la commande au formateur, dans la Console du Gestionnaire de package :
