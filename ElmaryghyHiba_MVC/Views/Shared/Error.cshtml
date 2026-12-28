@@ -1,10 +1,17 @@
 @model ErrorViewModel
-@{ ViewData["Title"] = "Erreur"; }
-
-<h2 class="text-danger">Une erreur est survenue</h2>
-<p>Votre demande n'a pas pu être traitée. Réessayez, puis contactez le gérant si le problème continue.</p>
-@if (Model.ShowRequestId)
-{
-    <p class="text-muted small">Référence : @Model.RequestId</p>
+@{
+    Layout = "_LayoutPublic";
+    ViewData["Title"] = "Erreur | ZONE 7";
+    ViewData["Description"] = "Une erreur est survenue.";
 }
-<a href="/" class="btn btn-primary">Retour à l'accueil</a>
+<section class="connexion">
+  <div class="connexion-form">
+    <h1>Erreur</h1>
+    <p>Votre demande n'a pas pu être traitée. Réessayez, puis contactez la salle si le problème continue.</p>
+    @if (Model.ShowRequestId)
+    {
+      <p class="aide">Référence : @Model.RequestId</p>
+    }
+    <p><a class="bouton bouton-noir" href="/">Retour à l'accueil</a></p>
+  </div>
+</section>

@@ -1,0 +1,4 @@
+@{
+    // js/app.js ne demande que le contenu, sans le menu
+    Layout = Context.Request.EstAjax() ? null : "_LayoutAdherent";
+}

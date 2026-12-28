@@ -1,0 +1,9 @@
+@model FicheAdherentViewModel
+@{
+    ViewData["Title"] = "Mes entrées";
+}
+<header class="barre-titre"><h1>Mes entrées</h1></header>
+<p class="compte">@Model.EntreesDuMois @(Model.EntreesDuMois > 1 ? "entrées" : "entrée") ce mois-ci</p>
+<div data-liste data-zone="liste">
+<partial name="_TableAcces" />
+</div>

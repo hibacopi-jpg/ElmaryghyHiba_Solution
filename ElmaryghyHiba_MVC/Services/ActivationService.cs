@@ -91,6 +91,7 @@ namespace ElmaryghyHiba_MVC.Services
 
             token.EstUtilise = true;
             adherent.UtilisateurId = utilisateur.Id;
+            await _context.SaveChangesAsync();
             // La carte déjà imprimée doit continuer à marcher : on crée un QR seulement s'il n'y en a pas
             if (await _qrCodes.LireCodePersonnelAsync(adherent.Id) == null)
             {

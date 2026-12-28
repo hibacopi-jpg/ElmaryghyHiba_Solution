@@ -1,0 +1,36 @@
+@model FicheAdherentViewModel
+@{
+    ViewData["Title"] = "Mon abonnement";
+    var ab = Model.Abonnement;
+}
+<header class="barre-titre"><h1>Mon abonnement</h1></header>
+@if (ab == null)
+{
+  <partial name="_Conseil" />
+}
+else
+{
+  var aVenir = ab.DateDebut > Model.Jour;
+  var total = (ab.DateFin - ab.DateDebut).Days + 1;
+  var restants = Math.Max(0, (ab.DateFin - Model.Jour).Days + 1);
+  var largeur = aVenir ? 100 : (int)Math.Round(restants * 100.0 / total, MidpointRounding.AwayFromZero);
+  <div class="jours-restants">
+    <p><strong class="condense">@(aVenir ? total : restants)</strong> @(aVenir ? $"jours, à partir du {Affichage.Date(ab.DateDebut)}" : restants > 1 ? "jours restants" : "jour restant")</p>
+    <div class="jauge" aria-hidden="true"><span style="width:@(largeur)%"></span></div>
+  </div>
+  <partial name="_Conseil" />
+  <section class="bloc"><dl class="lignes">
+    <div><dt>Statut</dt><dd><partial name="_BadgeSituation" model="Model.Situation" /></dd></div>
+    <div><dt>Durée</dt><dd>@ab.TypeAbonnement!.Libelle</dd></div>
+    <div><dt>Formule</dt><dd>@ab.Formule.Texte()</dd></div>
+    <div><dt>Début</dt><dd>@Affichage.Date(ab.DateDebut)</dd></div>
+    <div><dt>Fin</dt><dd>@Affichage.Date(ab.DateFin)</dd></div>
+    <div><dt>Prix</dt><dd>@Affichage.Dh(ab.Prix)</dd></div>
+    <div><dt>Prochaine échéance</dt><dd>@(Model.Situation switch
+    {
+        Situation.Attente => "Dès maintenant, à l'accueil",
+        Situation.Expire => $"Passée, le {Affichage.Date(ab.DateFin)}",
+        _ => Affichage.Date(ab.DateFin.AddDays(1))
+    })</dd></div>
+  </dl></section>
+}

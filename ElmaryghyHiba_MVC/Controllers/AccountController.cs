@@ -85,6 +85,6 @@ namespace ElmaryghyHiba_MVC.Controllers
 
         // Redirection selon le rôle
         private IActionResult OuvrirEspace(bool estGerant) =>
-            RedirectToAction("Index", estGerant ? "Dashboard" : "EspaceClient");
+            RedirectToAction("Index", estGerant ? "Dashboard" : "EspaceAdherent");
     }
 }

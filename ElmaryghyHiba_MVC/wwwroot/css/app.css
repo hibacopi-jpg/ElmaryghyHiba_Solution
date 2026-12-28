@@ -111,7 +111,7 @@ body { font-size: 1rem; }
 .fiche-titre h1 { margin-bottom: .4rem; }
 .carte-membre { display: grid; justify-items: center; gap: .15rem; margin-bottom: 1rem; text-align: center; }
 .carte-membre img { width: 100%; max-width: 15rem; }
-.carte-membre code, .passe-qr code { font-family: Consolas, monospace; font-size: 1.125rem; letter-spacing: .06em; }
+.carte-membre code, .passe-qr code { text-align: center; font-family: Consolas, monospace; font-size: 1.125rem; letter-spacing: .06em; }
 .carte-salle { display: none; }
 .bloc-qr .actions { justify-content: center; }
 

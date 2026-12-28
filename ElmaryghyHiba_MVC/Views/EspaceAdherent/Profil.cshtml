@@ -1,0 +1,15 @@
+@model FicheAdherentViewModel
+@{
+    ViewData["Title"] = "Mon profil";
+    var a = Model.Adherent;
+    var jours = string.Join(", ", Model.JoursAcces.Select(h => Affichage.Jours[h.Jour]));
+}
+<header class="barre-titre"><h1>Mon profil</h1></header>
+<section class="bloc"><dl class="lignes">
+  <div><dt>Nom</dt><dd>@Model.NomComplet</dd></div>
+  <div><dt>Téléphone</dt><dd>@Affichage.Telephone(a.Telephone)</dd></div>
+  <div><dt>Journées</dt><dd>@a.Genre.Journees()@(jours == "" ? "" : $" : {jours}")</dd></div>
+  <div><dt>Inscription</dt><dd>@Affichage.Date(HeureMaroc.DepuisUtc(a.DateInscription))</dd></div>
+</dl></section>
+<p>Une information a changé ? Dites-le à la salle.</p>
+<p><a class="bouton bouton-noir" target="_blank" rel="noopener" href="@Model.Salle.WhatsApp($"Bonjour, je suis {Model.NomComplet}, adhérent à ZONE 7. ")">Contacter la salle sur WhatsApp</a></p>

@@ -1,0 +1,29 @@
+@model FicheAdherentViewModel
+@{
+    ViewData["Title"] = "Mes paiements";
+}
+<header class="barre-titre"><h1>Mes paiements</h1></header>
+<div data-liste data-zone="liste">
+@if (Model.Paiements.Count == 0)
+{
+  <p class="vide">Aucun paiement.</p>
+}
+else
+{
+  <table class="tableau">
+    <thead><tr><th scope="col" class="nombre">Date</th><th scope="col">Payé pour</th><th scope="col">Mode</th><th scope="col" class="nombre droite">Montant</th></tr></thead>
+    <tbody>
+    @foreach (var p in Model.Paiements)
+    {
+      <tr class="@(p.Statut == StatutPaiement.Annule ? "inactif" : "")">
+        <td data-l="Date" class="nombre">@Affichage.Date(HeureMaroc.DepuisUtc(p.DatePaiement))</td>
+        <td data-l="Payé pour">@Affichage.PayePour(p.Abonnement)</td>
+        <td data-l="Mode">@p.ModePaiement.Texte()@if (p.Statut == StatutPaiement.Annule){<text> </text><span class="note">Annulé</span>}</td>
+        <td data-l="Montant" class="nombre droite">@Affichage.Dh(p.Montant)</td>
+      </tr>
+    }
+    </tbody>
+  </table>
+  <partial name="_Suite" model="Model.SuitePaiements" />
+}
+</div>

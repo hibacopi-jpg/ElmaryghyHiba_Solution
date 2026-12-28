@@ -1,0 +1,31 @@
+@model FicheAdherentViewModel
+@{
+    ViewData["Title"] = "Mon QR Code";
+    var aujourdhui = (int)Model.Jour.DayOfWeek;
+}
+<div class="passe">
+  <div class="passe-qr">
+    @if (Model.Code == null)
+    {
+      <p>Votre QR Code n'est pas encore prêt. Demandez-le à l'accueil.</p>
+    }
+    else
+    {
+      <img src="@Model.ImageQr" width="640" height="640" alt="Votre QR Code personnel"><code>@Model.Code</code>
+    }
+  </div>
+  <div class="passe-infos">
+    <h1>@Model.Adherent.Prenom</h1>
+    <p>Présentez ce QR Code à l’entrée.</p>
+    <p class="passe-statut"><partial name="_BadgeSituation" model="Model.Situation" />@(Model.Situation == Situation.Actif ? $" jusqu’au {Affichage.Date(Model.Abonnement!.DateFin)}" : "")</p>
+    <partial name="_Conseil" />
+    <h2>Vos jours</h2>
+    <ul class="mes-jours">
+    @foreach (var h in Model.JoursAcces)
+    {
+      var estAujourdhui = h.Jour == aujourdhui;
+      <li class="@(estAujourdhui ? "aujourdhui" : null)" aria-current="@(estAujourdhui ? "date" : null)"><strong>@Affichage.Jours[h.Jour]</strong><span>@Affichage.Plage(h)@(estAujourdhui ? ", aujourd’hui" : "")</span></li>
+    }
+    </ul>
+  </div>
+</div>

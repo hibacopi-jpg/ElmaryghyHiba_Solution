@@ -71,6 +71,10 @@ namespace ElmaryghyHiba_MVC.ViewModels
 
         public SalleViewModel Salle { get; set; } = new();
         public string NomComplet => $"{Adherent.Prenom} {Adherent.Nom}";
+
+        /// <summary>Les jours réservés aux femmes ou aux hommes, selon la personne.</summary>
+        public IEnumerable<HoraireJour> JoursAcces => Salle.Semaine.Where(h =>
+            h.Public == (Adherent.Genre == Genre.Femme ? PublicJour.Femmes : PublicJour.Hommes) && Adherent.Genre != null);
         public decimal TotalDu => Dus.Sum(d => d.Montant);
     }
 

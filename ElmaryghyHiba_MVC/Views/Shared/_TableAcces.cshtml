@@ -1,0 +1,22 @@
+@model FicheAdherentViewModel
+@if (Model.Acces.Count == 0)
+{
+  <p class="vide">Aucun passage à l'entrée.</p>
+}
+else
+{
+  <table class="tableau">
+    <thead><tr><th scope="col" class="nombre">Date</th><th scope="col">Résultat</th><th scope="col">Motif</th></tr></thead>
+    <tbody>
+    @foreach (var x in Model.Acces)
+    {
+      <tr>
+        <td data-l="Date" class="nombre">@Affichage.Moment(HeureMaroc.DepuisUtc(x.DateHeure))</td>
+        <td data-l="Résultat"><partial name="_BadgeAcces" model="x" /></td>
+        <td data-l="Motif">@x.Motif@if (x.EstSimulation){<text> </text><span class="note">Simulation</span>}</td>
+      </tr>
+    }
+    </tbody>
+  </table>
+  <partial name="_Suite" model="Model.SuiteAcces" />
+}

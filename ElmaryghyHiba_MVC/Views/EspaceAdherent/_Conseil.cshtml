@@ -1,0 +1,16 @@
+@model FicheAdherentViewModel
+@{
+    // Ce que l'adhérent doit faire, selon la situation de son abonnement
+    var conseil = Model.Situation switch
+    {
+        Situation.Aucun => "Vous n'avez pas encore d'abonnement. Passez à l'accueil.",
+        Situation.Expire => "Votre abonnement est terminé. Renouvelez-le à l'accueil pour entrer.",
+        Situation.Attente => $"Votre paiement est attendu à l'accueil : {Affichage.Dh(Model.Abonnement!.ResteAPayer())}.",
+        Situation.Suspendu => "Votre abonnement est suspendu. Contactez la salle.",
+        _ => null
+    };
+}
+@if (conseil != null)
+{
+  <p class="alerte">@conseil</p>
+}
