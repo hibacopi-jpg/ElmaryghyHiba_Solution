@@ -1,0 +1,41 @@
+@model SalleViewModel
+@{
+    ViewData["Title"] = "Salle de sport pour femmes à Aïn Chock, Casablanca | ZONE 7";
+    ViewData["Description"] = "Lundi, mercredi et vendredi, ZONE 7 est réservée aux femmes toute la journée. Musculation, cardio et taekwondo avec une coach, à Aïn Chock, Casablanca.";
+}
+
+<section class="tete tete-jaune tete-cote">
+    <p class="numero condense" aria-hidden="true"><b>7</b>.2</p>
+    <div>
+      <h1 class="cache">Espace femmes&nbsp;: lundi, mercredi et vendredi</h1>
+      <p class="trois-jours condense" aria-hidden="true">Lundi<br>Mercredi<br>Vendredi</p>
+    </div>
+    <p class="chapo">Ces trois jours, la salle est réservée aux femmes du matin au soir, de 7&nbsp;h à minuit. Pas un créneau d’une heure&nbsp;: toute la journée.</p>
+  </section>
+
+  <div class="femmes-photo"><img src="/images/femmes-duo.webp" srcset="/images/femmes-duo-640.webp 640w, /images/femmes-duo.webp 1600w" sizes="100vw" width="1600" height="1067" alt="Deux femmes en tenue de sport noire, dont une voilée, dans une salle de musculation" loading="lazy"></div>
+
+  <section class="section deux-colonnes">
+    <h2>Vous êtes chez vous.</h2>
+    <div class="texte">
+      <p class="chapo">Salma, notre coach, est présente les journées femmes.</p>
+      <p>Elle vous montre les mouvements, répond à vos questions et vous laisse avancer à votre rythme. Vous venez dans la tenue de sport où vous êtes à l’aise.</p>
+      <p>La règle est appliquée à la porte&nbsp;: chaque membre présente son QR Code, et celui d’un homme est refusé les jours réservés aux femmes.</p>
+    </div>
+  </section>
+
+  <section class="section femmes-suite" id="pratiquer">
+    <img src="/images/femme-etirement.webp" srcset="/images/femme-etirement-640.webp 640w, /images/femme-etirement.webp 1000w" sizes="(min-width: 700px) 40vw, 100vw" width="1000" height="1500" alt="Femme voilée en tenue de sport bleue qui étire son épaule" loading="lazy">
+    <div>
+      <h2>À faire sur place</h2>
+      <dl class="lignes">
+        <div><dt>Musculation</dt><dd>À l’heure que vous voulez, entre 7&nbsp;h et minuit.</dd></div>
+        <div><dt>Cardio sur tapis</dt><dd>Avec Salma pour régler la séance.</dd></div>
+        <div><dt>Taekwondo</dt><dd>Lundi et mercredi, de 18&nbsp;h à 19&nbsp;h 30.</dd></div>
+      </dl>
+      <div class="boutons">
+        <a class="bouton bouton-noir" href="@Model.WhatsApp("Bonjour, je voudrais des informations sur les journées femmes à ZONE 7.")" target="_blank" rel="noopener">Poser une question sur WhatsApp</a>
+        <a class="bouton bouton-filet" asp-controller="Home" asp-action="Tarifs">Voir les tarifs</a>
+      </div>
+    </div>
+  </section>

@@ -1,0 +1,30 @@
+@model SalleViewModel
+@* Informations lues par Google (schema.org) *@
+<script type="application/ld+json">
+{
+  "@@context": "https://schema.org",
+  "@@type": "ExerciseGym",
+  "name": "ZONE 7",
+  "description": "Salle de sport à Aïn Chock, Casablanca : musculation, cardio sur tapis avec coach, taekwondo.",
+  "telephone": "+@(Model.TelephoneInternational)",
+  "address": {
+    "@@type": "PostalAddress",
+    "streetAddress": "Bd Al Qods, Aïn Chock",
+    "addressLocality": "Casablanca",
+    "addressCountry": "MA"
+  },
+  "openingHoursSpecification": {
+    "@@type": "OpeningHoursSpecification",
+    "dayOfWeek": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "opens": "07:00",
+    "closes": "23:59"
+  }
+}
+  </script>

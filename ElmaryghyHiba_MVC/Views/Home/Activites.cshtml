@@ -1,0 +1,53 @@
+@model SalleViewModel
+@{
+    ViewData["Title"] = "Musculation, cardio et taekwondo à Aïn Chock | ZONE 7";
+    ViewData["Description"] = "Musculation, cardio sur tapis avec coach et cours de taekwondo dans votre salle de sport à Aïn Chock, Casablanca. Horaires des cours et tarifs.";
+}
+
+<section class="tete sombre tete-cote">
+    <p class="numero condense" aria-hidden="true"><b>7</b>.1</p>
+    <h1>Activités</h1>
+    <p class="chapo">Trois façons de s’entraîner, au même endroit. La musculation et le cardio vont ensemble dans l’abonnement mensuel. Le taekwondo se prend seul ou en plus.</p>
+  </section>
+
+  <section class="bloc-photo" id="musculation">
+    <img src="/images/rack-musculation.webp" srcset="/images/rack-musculation-640.webp 640w, /images/rack-musculation.webp 1600w" sizes="(min-width: 700px) 55vw, 100vw" width="1600" height="1067" alt="Cage de musculation, barre et disques posés au sol" loading="lazy">
+    <div class="texte">
+      <h2>Musculation</h2>
+      <p>Barres, haltères, bancs et machines. Vous venez à l’heure qui vous arrange, entre 7&nbsp;h et minuit, les jours qui vous sont réservés.</p>
+      <p>Vous débutez&nbsp;? Demandez au coach de vous montrer les mouvements avant de charger la barre.</p>
+      <p class="detail"><span>@Affichage.Nombre(Model.Mensuel)</span> DH par mois, cardio compris</p>
+    </div>
+  </section>
+
+  <section class="bloc-photo inverse" id="cardio">
+    <img src="/images/tapis-homme.webp" srcset="/images/tapis-homme-640.webp 640w, /images/tapis-homme.webp 1000w" sizes="(min-width: 700px) 50vw, 100vw" width="1000" height="1500" alt="Homme qui marche sur un tapis de course devant une grande fenêtre" loading="lazy">
+    <div class="texte">
+      <h2>Cardio</h2>
+      <p>Sur tapis, avec un coach. Il règle la vitesse et la pente avec vous, puis ajuste selon votre souffle.</p>
+      <p>Marche rapide, course, fractionné&nbsp;: dites-lui votre objectif et votre niveau.</p>
+      <p class="detail">Compris dans l’abonnement à <span>@Affichage.Nombre(Model.Mensuel)</span> DH par mois</p>
+    </div>
+  </section>
+
+  <section class="bloc-photo sombre" id="taekwondo">
+    <img src="/images/taekwondo-cours.webp" srcset="/images/taekwondo-cours-640.webp 640w, /images/taekwondo-cours.webp 1000w" sizes="(min-width: 700px) 55vw, 100vw" width="1000" height="1500" alt="Deux pratiquants de taekwondo travaillent un coup de pied avec leurs protections" loading="lazy">
+    <div class="texte">
+      <h2>Taekwondo</h2>
+      <p>Deux cours par semaine pour chaque groupe. Coups de pied, enchaînements, travail à deux.</p>
+      <table class="cours">
+        <caption class="cache">Horaires des cours de taekwondo</caption>
+        <tr><th scope="row">Femmes</th><td>Lundi et mercredi</td><td>18&nbsp;h à 19&nbsp;h 30</td></tr>
+        <tr><th scope="row">Hommes</th><td>Mardi et jeudi</td><td>18&nbsp;h à 19&nbsp;h 30</td></tr>
+      </table>
+      <p class="detail"><span>@Affichage.Nombre(Model.Taekwondo)</span> DH par mois</p>
+    </div>
+  </section>
+
+  <section class="section" id="coachs">
+    <h2>Vos coachs</h2>
+    <div class="coachs">
+      <div><strong class="condense">Salma</strong><p class="texte">Présente les journées femmes&nbsp;: lundi, mercredi et vendredi.</p></div>
+      <div><strong class="condense">Karim</strong><p class="texte">Présent les journées hommes&nbsp;: mardi, jeudi et samedi.</p></div>
+    </div>
+  </section>

@@ -1,0 +1,30 @@
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #f6f7f9;
+}
+
+main { flex: 1 0 auto; }
+footer { background-color: #fff; }
+
+.table-responsive { background-color: #fff; }
+.table > tbody > tr > td { vertical-align: middle; }
+
+/* Cartes du tableau de bord */
+.indicateur { text-decoration: none; color: inherit; display: block; height: 100%; }
+.indicateur .card { height: 100%; }
+.indicateur:hover .card { border-color: #212529; }
+.indicateur .valeur { font-size: 1.9rem; font-weight: 700; line-height: 1.2; }
+
+/* Résultat du contrôle d'accès : très lisible, vert ou rouge */
+.resultat-acces { border-radius: 1rem; color: #fff; padding: 3rem 1.5rem; text-align: center; }
+.resultat-acces.autorise { background-color: #146c43; }
+.resultat-acces.refuse { background-color: #b02a37; }
+.resultat-acces .titre { font-size: clamp(2rem, 7vw, 3.75rem); font-weight: 800; }
+
+.qr-image { width: 100%; max-width: 300px; image-rendering: pixelated; }
+#lecteur { max-width: 480px; margin: 0 auto; }
+.graphique { position: relative; height: 260px; }
+
+.navbar .nav-link { white-space: nowrap; }

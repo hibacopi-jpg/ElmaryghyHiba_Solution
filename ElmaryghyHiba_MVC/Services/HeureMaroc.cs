@@ -7,6 +7,9 @@ namespace ElmaryghyHiba_MVC.Services
     {
         private static readonly TimeZoneInfo Fuseau = TimeZoneInfo.FindSystemTimeZoneById("Africa/Casablanca");
 
+        /// <summary>Date et heure du Maroc, même si l'ordinateur est réglé sur un autre pays.</summary>
+        public static DateTime Maintenant => DepuisUtc(DateTime.UtcNow);
+
         /// <summary>Date du jour au Maroc (sans l'heure).</summary>
         public static DateTime Aujourdhui => DepuisUtc(DateTime.UtcNow).Date;
 

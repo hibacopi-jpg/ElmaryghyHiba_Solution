@@ -1,0 +1,18 @@
+@model SalleViewModel
+<footer class="pied">
+  <div>
+    <svg class="pied-logo" role="img" aria-label="ZONE 7"><use href="#logo"/></svg>
+  </div>
+  <p><span>@Model.Adresse</span><br><a href="tel:+@(Model.TelephoneInternational)">@Model.TelephoneAffiche</a><br>Du lundi au samedi, de 7&nbsp;h à minuit<br>Fermé le dimanche</p>
+  <ul>
+    <li><a asp-controller="Home" asp-action="Activites">Activités</a></li>
+    <li><a asp-controller="Home" asp-action="EspaceFemmes">Espace femmes</a></li>
+    <li><a asp-controller="Home" asp-action="Horaires">Horaires</a></li>
+    <li><a asp-controller="Home" asp-action="Tarifs">Tarifs</a></li>
+    <li><a asp-controller="Home" asp-action="Galerie">Galerie</a></li>
+    <li><a asp-controller="Home" asp-action="Faq">FAQ</a></li>
+    <li><a asp-controller="Home" asp-action="Contact">Contact</a></li>
+    <li><a asp-controller="Account" asp-action="Login">Connexion</a></li>
+  </ul>
+  <p class="legal">&copy; <span>@HeureMaroc.Maintenant.Year</span> ZONE&nbsp;7</p>
+</footer>

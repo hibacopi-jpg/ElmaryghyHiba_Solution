@@ -1,0 +1,69 @@
+@model SalleViewModel
+@{
+    ViewData["Title"] = "ZONE 7 | Salle de sport à Aïn Chock, Casablanca";
+    ViewData["Description"] = "Salle de sport à Aïn Chock, Casablanca. Musculation, cardio avec coach, taekwondo. Lundi, mercredi et vendredi réservés aux femmes. 200 DH par mois.";
+}
+
+@section Tete { <partial name="_DonneesSalle" /> }
+
+<section class="accueil sombre" id="accueil">
+    <div class="sept-photo" aria-hidden="true"><img src="/images/souleve-de-terre.webp" srcset="/images/souleve-de-terre-640.webp 640w, /images/souleve-de-terre.webp 1600w" sizes="32vw" width="1600" height="1067" alt="" fetchpriority="high"></div>
+
+    <div class="accueil-texte">
+      <h1>Salle de sport à Aïn&nbsp;Chock. De&nbsp;7&nbsp;h à&nbsp;minuit.</h1>
+      <p>Musculation, cardio sur tapis avec un coach, taekwondo. Ouvert du lundi au samedi, avec trois journées par semaine réservées aux femmes.</p>
+      <div class="boutons">
+        <a class="bouton bouton-plein" asp-controller="Home" asp-action="Tarifs">Voir les tarifs</a>
+        <a class="bouton bouton-filet" href="@Model.WhatsApp("Bonjour, je voudrais des informations sur l'inscription à ZONE 7.")" target="_blank" rel="noopener">Écrire sur WhatsApp</a>
+      </div>
+    </div>
+
+    <div class="semaine">
+      <p class="statut@(Model.Statut!.Ouvert ? " est-ouvert" : "")" data-statut>@Model.Statut.Texte</p>
+      <ol class="semaine-jours" aria-label="La semaine à ZONE 7">
+      @foreach (var h in Model.Semaine)
+      {
+        var nom = Affichage.Jours[h.Jour];
+        <li class="jour @h.Public.Classe() @(h.Jour == Model.Statut.Jour ? "aujourdhui" : "")" data-jour="@h.Jour" aria-current="@(h.Jour == Model.Statut.Jour ? "date" : null)"><abbr title="@(char.ToUpper(nom[0]) + nom[1..])">@(char.ToUpper(nom[0]) + nom[1..3])</abbr><span>@h.Public.Texte()</span></li>
+      }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section sommaire" aria-label="Activités">
+    <div class="sommaire-liste">
+      <a asp-controller="Home" asp-action="Activites" asp-fragment="musculation"><strong class="condense">Musculation</strong><span>Barres, haltères et machines, à l’heure que vous voulez.</span><svg class="icone-grande" aria-hidden="true"><use href="#i-haltere"/></svg></a>
+      <a asp-controller="Home" asp-action="Activites" asp-fragment="cardio"><strong class="condense">Cardio</strong><span>Sur tapis, avec un coach qui règle la séance avec vous.</span><svg class="icone-grande" aria-hidden="true"><use href="#i-tapis"/></svg></a>
+      <a asp-controller="Home" asp-action="Activites" asp-fragment="taekwondo"><strong class="condense">Taekwondo</strong><span>Deux cours du soir par semaine, de 18&nbsp;h à 19&nbsp;h 30.</span><svg class="icone-grande" aria-hidden="true"><use href="#i-ceinture"/></svg></a>
+    </div>
+    <img src="/images/disque.webp" srcset="/images/disque-640.webp 640w, /images/disque.webp 1000w" sizes="(min-width: 700px) 35vw, 100vw" width="1000" height="1500" alt="Mains qui chargent un disque sur une barre de musculation" loading="lazy">
+  </section>
+
+  <section class="bande-femmes">
+    <img src="/images/femmes-duo.webp" srcset="/images/femmes-duo-640.webp 640w, /images/femmes-duo.webp 1600w" sizes="(min-width: 700px) 55vw, 100vw" width="1600" height="1067" alt="Deux femmes en tenue de sport noire, dont une voilée, devant les haltères" loading="lazy">
+    <div>
+      <h2>Lundi, mercredi, vendredi&nbsp;: la salle est aux femmes.</h2>
+      <p>Toute la journée, de 7&nbsp;h à minuit. Salma, notre coach, est là pour vous encadrer.</p>
+      <div class="boutons"><a class="bouton bouton-noir" asp-controller="Home" asp-action="EspaceFemmes">Voir l’espace femmes</a></div>
+    </div>
+  </section>
+
+  <section class="section sombre prix-accueil">
+    <p class="condense montant-geant"><span>@Affichage.Nombre(Model.Mensuel)</span> <small>DH / mois</small></p>
+    <div class="texte">
+      <h2>Un prix, toute la salle.</h2>
+      <p>Musculation et cardio compris. La première fois, vous ajoutez <span>@Affichage.Nombre(Model.Inscription)</span> DH d’inscription, assurance incluse. Premier mois&nbsp;: <strong><span>@Affichage.Nombre(Model.PremierMois)</span> DH</strong>.</p>
+      <p><a class="lien-fort" asp-controller="Home" asp-action="Tarifs">Voir tous les tarifs</a></p>
+    </div>
+  </section>
+
+  <section class="section trouver">
+    <div>
+      <h2>Passez nous voir.</h2>
+      <p class="chapo">@Model.Adresse</p>
+    </div>
+    <div>
+      <a class="grand-tel condense" href="tel:+@(Model.TelephoneInternational)">@Model.TelephoneAffiche</a>
+      <p><a class="lien-fort" asp-controller="Home" asp-action="Contact">Plan et formulaire de contact</a></p>
+    </div>
+  </section>

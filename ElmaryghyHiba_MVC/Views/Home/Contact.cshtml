@@ -1,0 +1,39 @@
+@model SalleViewModel
+@{
+    ViewData["Title"] = "Contact et adresse : salle de sport à Aïn Chock, Casablanca | ZONE 7";
+    ViewData["Description"] = "ZONE 7, Bd Al Qods, Aïn Chock, Casablanca. Téléphone et WhatsApp : 06 84 06 24 21. Ouvert du lundi au samedi, de 7 h à minuit.";
+}
+
+@section Tete { <partial name="_DonneesSalle" /> }
+
+<section class="tete sombre tete-cote">
+    <p class="numero condense" aria-hidden="true"><b>7</b>.7</p>
+    <div>
+      <h1>Contact</h1>
+      <p><a class="grand-tel condense" href="tel:+@(Model.TelephoneInternational)">@Model.TelephoneAffiche</a></p>
+    </div>
+    <div>
+      <address class="chapo">@Model.Adresse</address>
+      <div class="boutons">
+        <a class="bouton bouton-plein" href="@Model.WhatsApp()" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-message"/></svg>WhatsApp</a>
+        <a class="bouton bouton-filet" href="tel:+@(Model.TelephoneInternational)">Appeler</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section deux-colonnes" id="ecrire">
+    <div class="texte">
+      <h2>Écrivez-nous</h2>
+      <p>Le bouton ouvre WhatsApp avec votre message déjà écrit. Il ne vous reste qu’à l’envoyer.</p>
+    </div>
+    <form class="formulaire" data-contact data-whatsapp="@Model.WhatsApp()" novalidate>
+      <div class="champ"><label for="c-nom">Votre nom</label><input id="c-nom" name="nom" autocomplete="name" required></div>
+      <div class="champ"><label for="c-sujet">Votre demande</label>
+        <select id="c-sujet" name="sujet"><option>Inscription</option><option>Journées femmes</option><option>Taekwondo</option><option>Mon abonnement</option><option>Autre question</option></select></div>
+      <div class="champ"><label for="c-message">Votre message</label><textarea id="c-message" name="message" required></textarea></div>
+      <button class="bouton bouton-noir" type="submit"><svg class="icone" aria-hidden="true"><use href="#i-message"/></svg>Ouvrir dans WhatsApp</button>
+    </form>
+  </section>
+
+  <iframe class="carte" title="Plan : ZONE 7 à Aïn Chock, Casablanca" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+    src="https://www.google.com/maps?q=A%C3%AFn%20Chock%2C%20Casablanca&amp;z=14&amp;hl=fr&amp;output=embed"></iframe>

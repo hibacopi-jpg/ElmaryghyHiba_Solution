@@ -20,6 +20,8 @@ namespace ElmaryghyHiba_MVC.Data
         public DbSet<QrCodePersonnel> QrCodes { get; set; }
         public DbSet<Activite> Activites { get; set; }
         public DbSet<TypeAbonnementActivite> TypesAbonnementActivites { get; set; }
+        public DbSet<ParametresSalle> ParametresSalle { get; set; }
+        public DbSet<HoraireJour> Horaires { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -72,6 +74,15 @@ namespace ElmaryghyHiba_MVC.Data
                 .WithMany(t => t.Abonnements)
                 .HasForeignKey(a => a.TypeAbonnementId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // Réglages de la salle : une ligne par jour de la semaine, de 0 (dimanche) à 6 (samedi)
+            modelBuilder.Entity<HoraireJour>().HasKey(h => h.Jour);
+            modelBuilder.Entity<HoraireJour>().Property(h => h.Jour).ValueGeneratedNever();
+            modelBuilder.Entity<HoraireJour>().Property(h => h.Public).HasConversion<string>().HasMaxLength(10);
+            modelBuilder.Entity<ParametresSalle>().Property(p => p.Telephone).HasMaxLength(20);
+            modelBuilder.Entity<ParametresSalle>().Property(p => p.Adresse).HasMaxLength(200);
+            modelBuilder.Entity<ParametresSalle>().Property(p => p.TarifTaekwondo).HasPrecision(10, 2);
+            modelBuilder.Entity<ParametresSalle>().Property(p => p.TarifInscription).HasPrecision(10, 2);
 
             // Précision des montants
             modelBuilder.Entity<TypeAbonnement>().Property(t => t.PrixDefaut).HasPrecision(10, 2);

@@ -1,0 +1,53 @@
+@model SalleViewModel
+@{
+    ViewData["Title"] = $"Tarifs : salle de sport à {Affichage.Nombre(Model.Mensuel)} DH par mois à Aïn Chock | ZONE 7";
+    ViewData["Description"] = "Abonnement musculation et cardio 200 DH par mois, taekwondo 150 DH par mois, inscription et assurance 150 DH une seule fois. Aïn Chock, Casablanca.";
+}
+
+<section class="sombre">
+    <div class="tete">
+      <p class="numero condense" aria-hidden="true"><b>7</b>.4</p>
+      <h1>Tarifs</h1>
+    </div>
+    <div class="section" id="prix">
+      <div class="prix-grille">
+        <article class="prix prix-principal">
+          <h2 class="cache">Prix de la salle</h2>
+          <h3>Mensuel, musculation et cardio</h3>
+          <p class="montant condense"><span>@Affichage.Nombre(Model.Mensuel)</span> <small>DH / mois</small></p>
+          <p>Accès à la salle tous les jours qui vous sont réservés, trois jours par semaine, de 7&nbsp;h à minuit.</p>
+        </article>
+        <article class="prix">
+          <h3>Taekwondo</h3>
+          <p class="montant condense"><span>@Affichage.Nombre(Model.Taekwondo)</span> <small>DH / mois</small></p>
+          <p>Deux cours par semaine, de 18&nbsp;h à 19&nbsp;h 30.</p>
+        </article>
+        <article class="prix">
+          <h3>Inscription + assurance</h3>
+          <p class="montant condense"><span>@Affichage.Nombre(Model.Inscription)</span> <small>DH</small></p>
+          <p>À payer une seule fois, à l’inscription.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section deux-colonnes" id="calcul">
+    <h2>Votre premier mois</h2>
+    <form data-calcul data-mensuel="@Affichage.Nombre(Model.Mensuel)" data-taekwondo="@Affichage.Nombre(Model.Taekwondo)" data-complet="@Affichage.Nombre(Model.Complet)" data-inscription="@Affichage.Nombre(Model.Inscription)" data-whatsapp="@Model.WhatsApp()">
+      <fieldset>
+        <legend class="chapo">Que voulez-vous faire&nbsp;?</legend>
+        <div class="choix">
+          <label><input type="radio" name="formule" value="musculation" checked><span>Musculation / cardio</span></label>
+          <label><input type="radio" name="formule" value="taekwondo"><span>Taekwondo</span></label>
+          <label><input type="radio" name="formule" value="complet"><span>Les deux</span></label>
+        </div>
+      </fieldset>
+      <div class="calcul" aria-live="polite">
+        <div><span>Inscription + assurance, une seule fois</span><b class="condense"><span>@Affichage.Nombre(Model.Inscription)</span></b></div>
+        <div><span data-calcul-nom>Musculation / cardio, un mois</span><b class="condense" data-calcul-mois>@Affichage.Nombre(Model.Mensuel)</b></div>
+        <div class="total"><span>Total du premier mois</span><b class="condense" data-calcul-total>@Affichage.Dh(Model.PremierMois)</b></div>
+      </div>
+      <p>Les mois suivants&nbsp;: <strong data-calcul-suite>@Affichage.Dh(Model.Mensuel)</strong>.</p>
+      <div class="boutons"><a class="bouton bouton-noir" data-calcul-wa href="@Model.WhatsApp("Bonjour, je voudrais m'inscrire à ZONE 7. Formule : Musculation / cardio.")" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-message"/></svg>S’inscrire sur WhatsApp</a></div>
+    </form>
+  </section>

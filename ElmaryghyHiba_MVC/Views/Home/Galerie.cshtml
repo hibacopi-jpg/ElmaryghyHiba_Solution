@@ -1,0 +1,32 @@
+@model SalleViewModel
+@{
+    ViewData["Title"] = "Photos : musculation, cardio et taekwondo | ZONE 7, Aïn Chock";
+    ViewData["Description"] = "Musculation, cardio et taekwondo en images. ZONE 7, salle de sport de quartier à Aïn Chock, Casablanca.";
+}
+
+<section class="tete tete-cote">
+    <p class="numero condense" aria-hidden="true"><b>7</b>.5</p>
+    <h1>Galerie</h1>
+    <p class="chapo">L’ambiance, en douze photos d’illustration. Pour voir la salle en vrai, passez nous voir.</p>
+  </section>
+
+  <section class="photos" aria-label="Photos">
+    <button type="button" class="large" data-photo><img src="/images/salle-vue.webp" srcset="/images/salle-vue-640.webp 640w, /images/salle-vue.webp 1600w" sizes="(min-width: 700px) 60vw, 100vw" width="1600" height="1067" alt="Grande salle de musculation avec bancs et haltères" loading="lazy"></button>
+    <button type="button" data-photo><img src="/images/haltere-homme.webp" srcset="/images/haltere-homme-640.webp 640w, /images/haltere-homme.webp 1000w" sizes="(min-width: 700px) 33vw, 50vw" width="1000" height="1500" alt="Homme de dos qui soulève un haltère" loading="lazy"></button>
+    <button type="button" data-photo><img src="/images/femme-etirement.webp" srcset="/images/femme-etirement-640.webp 640w, /images/femme-etirement.webp 1000w" sizes="(min-width: 700px) 33vw, 50vw" width="1000" height="1500" alt="Femme voilée qui étire son épaule" loading="lazy"></button>
+    <button type="button" class="large" data-photo><img src="/images/halteres-jaune.webp" srcset="/images/halteres-jaune-640.webp 640w, /images/halteres-jaune.webp 1600w" sizes="(min-width: 700px) 60vw, 100vw" width="1600" height="1063" alt="Haltères rangés sur un support jaune" loading="lazy"></button>
+    <button type="button" class="large" data-photo><img src="/images/souleve-de-terre.webp" srcset="/images/souleve-de-terre-640.webp 640w, /images/souleve-de-terre.webp 1600w" sizes="(min-width: 700px) 60vw, 100vw" width="1600" height="1067" alt="Soulevé de terre avec une barre chargée" loading="lazy"></button>
+    <button type="button" data-photo><img src="/images/taekwondo-cours.webp" srcset="/images/taekwondo-cours-640.webp 640w, /images/taekwondo-cours.webp 1000w" sizes="(min-width: 700px) 33vw, 50vw" width="1000" height="1500" alt="Exercice de coup de pied au taekwondo" loading="lazy"></button>
+    <button type="button" data-photo><img src="/images/tapis-alignes.webp" srcset="/images/tapis-alignes-640.webp 640w, /images/tapis-alignes.webp 1000w" sizes="(min-width: 700px) 33vw, 50vw" width="1000" height="1500" alt="Tapis de course alignés" loading="lazy"></button>
+    <button type="button" class="large" data-photo><img src="/images/femmes-duo.webp" srcset="/images/femmes-duo-640.webp 640w, /images/femmes-duo.webp 1600w" sizes="(min-width: 700px) 60vw, 100vw" width="1600" height="1067" alt="Deux femmes devant les haltères" loading="lazy"></button>
+    <button type="button" class="large" data-photo><img src="/images/halteres-rangee.webp" srcset="/images/halteres-rangee-640.webp 640w, /images/halteres-rangee.webp 1600w" sizes="(min-width: 700px) 60vw, 100vw" width="1600" height="1067" alt="Rangées d'haltères en noir et blanc" loading="lazy"></button>
+    <button type="button" data-photo><img src="/images/disque.webp" srcset="/images/disque-640.webp 640w, /images/disque.webp 1000w" sizes="(min-width: 700px) 33vw, 50vw" width="1000" height="1500" alt="Mains qui chargent un disque sur une barre" loading="lazy"></button>
+    <button type="button" data-photo><img src="/images/tapis-homme.webp" srcset="/images/tapis-homme-640.webp 640w, /images/tapis-homme.webp 1000w" sizes="(min-width: 700px) 33vw, 50vw" width="1000" height="1500" alt="Homme sur un tapis de course" loading="lazy"></button>
+    <button type="button" class="large" data-photo><img src="/images/taekwondo-ceinture.webp" srcset="/images/taekwondo-ceinture-640.webp 640w, /images/taekwondo-ceinture.webp 1600w" sizes="(min-width: 700px) 60vw, 100vw" width="1600" height="1067" alt="Ceinture noire nouée sur une tenue blanche" loading="lazy"></button>
+  </section>
+
+  <dialog class="agrandie" aria-label="Photo agrandie">
+    <div class="agrandie-barre"><div><button type="button" data-prec>Précédente</button><button type="button" data-suiv>Suivante</button></div><button type="button" data-fermer>Fermer</button></div>
+    <img alt="">
+    <p></p>
+  </dialog>

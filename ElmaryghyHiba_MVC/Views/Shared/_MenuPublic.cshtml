@@ -1,0 +1,26 @@
+@model SalleViewModel
+@{
+    var pages = new[]
+    {
+        ("Activites", "Activités"), ("EspaceFemmes", "Espace femmes"), ("Horaires", "Horaires"), ("Tarifs", "Tarifs"),
+        ("Galerie", "Galerie"), ("Faq", "FAQ"), ("Contact", "Contact")
+    };
+    var actuelle = ViewContext.RouteData.Values["action"]?.ToString();
+}
+<header class="entete">
+  <a class="entete-logo" asp-controller="Home" asp-action="Index" aria-label="ZONE 7, accueil"><svg aria-hidden="true"><use href="#logo"/></svg></a>
+
+  <nav class="menu" id="menu" aria-label="Menu principal">
+    @foreach (var (action, nom) in pages)
+    {
+      <a asp-controller="Home" asp-action="@action" aria-current="@(action == actuelle ? "page" : null)">@nom</a>
+    }
+    <a asp-controller="Account" asp-action="Login" aria-current="@(actuelle == "Login" ? "page" : null)">Connexion</a>
+  </nav>
+
+  <div class="entete-actions">
+    <a class="action action-tel" href="tel:+@(Model.TelephoneInternational)" aria-label="Appeler la salle"><svg class="icone" aria-hidden="true"><use href="#i-telephone"/></svg><span>Appeler</span></a>
+    <a class="action action-wa" href="@Model.WhatsApp()" target="_blank" rel="noopener" aria-label="WhatsApp"><svg class="icone" aria-hidden="true"><use href="#i-message"/></svg><span>WhatsApp</span></a>
+    <button class="menu-bouton" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  </div>
+</header>

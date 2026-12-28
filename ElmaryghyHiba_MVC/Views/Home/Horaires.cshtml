@@ -1,0 +1,42 @@
+@model SalleViewModel
+@{
+    ViewData["Title"] = "Horaires de la salle de sport ZONE 7 à Aïn Chock, Casablanca";
+    ViewData["Description"] = "ZONE 7 est ouverte de 7 h à minuit du lundi au samedi. Journées femmes : lundi, mercredi, vendredi. Journées hommes : mardi, jeudi, samedi.";
+}
+
+@section Tete { <partial name="_DonneesSalle" /> }
+
+<section class="tete tete-cote">
+    <p class="numero condense" aria-hidden="true"><b>7</b>.3</p>
+    <h1>Horaires</h1>
+    <div>
+      <p class="chapo">Chaque jour est réservé aux femmes ou aux hommes, du matin au soir.</p>
+      <p class="statut@(Model.Statut!.Ouvert ? " est-ouvert" : "")" data-statut role="status">@Model.Statut.Texte</p>
+    </div>
+  </section>
+
+  <section class="section" id="semaine">
+    <table class="planning">
+      <caption class="cache">Horaires de ZONE&nbsp;7 du lundi au dimanche</caption>
+      <thead><tr><th scope="col">Jour</th><th scope="col">Ouverture</th><th scope="col" class="col-cours">Cours de taekwondo</th><th scope="col">Journée</th></tr></thead>
+      <tbody>
+      @foreach (var h in Model.Semaine)
+      {
+        var nom = Affichage.Jours[h.Jour];
+        <tr data-jour="@h.Jour" class="@(h.Jour == Model.Statut!.Jour ? "aujourdhui" : null)" aria-current="@(h.Jour == Model.Statut.Jour ? "date" : null)"><th scope="row">@(char.ToUpper(nom[0]) + nom[1..])</th><td>@Affichage.Plage(h)</td><td class="col-cours">@if (h.Jour is >= 1 and <= 4) { <text>18&nbsp;h à 19&nbsp;h 30</text> }</td><td><span class="etiquette @h.Public.Classe()">@h.Public.Texte()</span></td></tr>
+      }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section sombre deux-colonnes">
+    <h2>Taekwondo</h2>
+    <div>
+      <p class="texte">Les cours suivent les journées de la salle&nbsp;: un groupe femmes, un groupe hommes.</p>
+      <table class="cours">
+        <caption class="cache">Horaires des cours de taekwondo</caption>
+        <tr><th scope="row">Femmes</th><td>Lundi et mercredi</td><td>18&nbsp;h à 19&nbsp;h 30</td></tr>
+        <tr><th scope="row">Hommes</th><td>Mardi et jeudi</td><td>18&nbsp;h à 19&nbsp;h 30</td></tr>
+      </table>
+    </div>
+  </section>

@@ -1,4 +1,4 @@
-﻿namespace ElmaryghyHiba_MVC.Models
+namespace ElmaryghyHiba_MVC.Models
 {
     public enum StatutAbonnement
     {
@@ -18,6 +18,14 @@
     {
         Valide,
         Annule
+    }
+
+    /// <summary>À qui la salle est réservée ce jour-là.</summary>
+    public enum PublicJour
+    {
+        Femmes,
+        Hommes,
+        Ferme
     }
 
     public enum ResultatControle

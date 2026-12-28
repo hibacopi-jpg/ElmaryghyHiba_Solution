@@ -1,0 +1,82 @@
+/* ZONE 7 : bases communes au site public et aux deux espaces. */
+
+@font-face {
+  font-family: Archivo;
+  src: url("../fonts/archivo.woff2") format("woff2");
+  font-weight: 400 900;
+  font-stretch: 62% 100%;
+  font-display: swap;
+}
+
+/* Changer une couleur ici la change partout */
+:root {
+  --noir: #111111;
+  --papier: #f2f2ed;
+  --jaune: #ffd100;
+  --gris: #5a5a54;
+  --filet-sombre: #45453f;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--papier); color: var(--noir); font: 400 1.0625rem/1.55 Archivo, "Helvetica Neue", Arial, sans-serif; }
+h1, h2, h3, p, dl, dd, ol, ul, figure, fieldset { margin: 0; padding: 0; }
+fieldset { border: 0; min-width: 0; }
+img, svg { display: block; }
+img { max-width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: .2em; }
+address { font-style: normal; }
+button, input, select, textarea { font: inherit; color: inherit; border-radius: 0; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+
+h1, h2, .condense {
+  font-stretch: 62%;
+  font-weight: 850;
+  line-height: .9;
+  letter-spacing: -.005em;
+  word-spacing: .09em;
+}
+
+:focus-visible { outline: 3px solid var(--noir); outline-offset: 3px; box-shadow: 0 0 0 3px var(--jaune); }
+
+.reserve { position: absolute; }
+.cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.evitement { position: absolute; left: -999px; top: 0; z-index: 30; background: var(--jaune); color: var(--noir); padding: .75rem 1rem; }
+.evitement:focus { left: 0; }
+
+.icone { width: 1.375rem; height: 1.375rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }
+
+.bouton {
+  display: inline-flex; align-items: center; justify-content: center; gap: .6rem;
+  min-height: 3.25rem; padding: .5rem 1.4rem;
+  border: 2px solid transparent; background: none;
+  font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none;
+  transition: background-color .15s, color .15s;
+}
+.bouton-plein { background: var(--jaune); color: var(--noir); }
+.bouton-plein:hover { background: var(--papier); }
+.bouton-filet { border-color: currentColor; }
+.bouton-filet:hover { background: var(--papier); border-color: var(--papier); color: var(--noir); }
+.bouton-noir { background: var(--noir); color: var(--papier); }
+.bouton-noir:hover { background: var(--jaune); color: var(--noir); }
+
+.etiquette { display: inline-block; min-width: 5.2rem; padding: .2rem .6rem; border: 2px solid var(--noir); font-size: .9375rem; font-weight: 700; line-height: 1.35; text-align: center; }
+.etiquette.femmes { background: var(--jaune); color: var(--noir); }
+.etiquette.hommes { background: var(--noir); color: var(--papier); }
+.etiquette.ferme { border-style: dashed; }
+
+/* Formulaires */
+.champ { display: grid; gap: .35rem; align-content: start; }
+.champ label, .legende { font-weight: 700; font-size: .9375rem; padding: 0; }
+.champ input, .champ select, .champ textarea {
+  width: 100%; min-height: 3rem; padding: .55rem .75rem;
+  border: 2px solid var(--noir); background: #fff; font-size: 1rem;
+}
+.champ select { padding-right: .4rem; }
+.champ textarea { min-height: 8rem; resize: vertical; }
+.champ [aria-invalid="true"] { border-color: #b3170c; }
+.erreur { color: #b3170c; font-size: .9375rem; font-weight: 600; line-height: 1.35; }
+.aide { color: var(--gris); font-size: .9375rem; line-height: 1.4; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

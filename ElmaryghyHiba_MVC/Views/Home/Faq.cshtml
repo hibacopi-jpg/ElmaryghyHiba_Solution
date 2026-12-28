@@ -1,0 +1,101 @@
+@model SalleViewModel
+@{
+    ViewData["Title"] = "Questions fréquentes : inscription, journées femmes, paiement | ZONE 7";
+    ViewData["Description"] = "Inscription, assurance, journées femmes, coach, paiement, taekwondo : les réponses de ZONE 7, salle de sport à Aïn Chock, Casablanca.";
+}
+
+@section Tete {
+  <script type="application/ld+json">
+{
+  "@@context": "https://schema.org",
+  "@@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@@type": "Question",
+      "name": "Comment s'inscrire ?",
+      "acceptedAnswer": {
+        "@@type": "Answer",
+        "text": "Passez à la salle ou écrivez-nous sur WhatsApp. Vous payez l'inscription (@Affichage.Nombre(Model.Inscription) DH, une seule fois) et votre premier mois. Vous recevez ensuite votre QR Code personnel, à présenter à l'entrée."
+      }
+    },
+    {
+      "@@type": "Question",
+      "name": "L'assurance est-elle comprise ?",
+      "acceptedAnswer": {
+        "@@type": "Answer",
+        "text": "Oui. Elle est incluse dans les @Affichage.Nombre(Model.Inscription) DH d'inscription. Il n'y a rien d'autre à payer pour l'assurance."
+      }
+    },
+    {
+      "@@type": "Question",
+      "name": "Les journées femmes, c'est vraiment toute la journée ?",
+      "acceptedAnswer": {
+        "@@type": "Answer",
+        "text": "Oui. Le lundi, le mercredi et le vendredi, la salle est réservée aux femmes de 7 h à minuit. Le mardi, le jeudi et le samedi sont réservés aux hommes."
+      }
+    },
+    {
+      "@@type": "Question",
+      "name": "Y a-t-il un coach ?",
+      "acceptedAnswer": {
+        "@@type": "Answer",
+        "text": "Oui, deux. Salma est présente les journées femmes, Karim les journées hommes. Ils encadrent le cardio sur tapis et répondent aux questions en musculation."
+      }
+    },
+    {
+      "@@type": "Question",
+      "name": "Comment se passe le paiement ?",
+      "acceptedAnswer": {
+        "@@type": "Answer",
+        "text": "Vous payez au début de votre période, à l'accueil, en espèces ou par carte. Le mensuel musculation / cardio coûte @Affichage.Nombre(Model.Mensuel) DH."
+      }
+    },
+    {
+      "@@type": "Question",
+      "name": "Quand ont lieu les cours de taekwondo ?",
+      "acceptedAnswer": {
+        "@@type": "Answer",
+        "text": "Pour les femmes : lundi et mercredi, de 18 h à 19 h 30. Pour les hommes : mardi et jeudi, de 18 h à 19 h 30. Le taekwondo coûte @Affichage.Nombre(Model.Taekwondo) DH par mois."
+      }
+    },
+    {
+      "@@type": "Question",
+      "name": "Peut-on faire du taekwondo et de la musculation ?",
+      "acceptedAnswer": {
+        "@@type": "Answer",
+        "text": "Oui. Les deux abonnements s'additionnent : @Affichage.Nombre(Model.Complet) DH par mois."
+      }
+    },
+    {
+      "@@type": "Question",
+      "name": "Que se passe-t-il si mon abonnement est terminé ?",
+      "acceptedAnswer": {
+        "@@type": "Answer",
+        "text": "Votre QR Code n'ouvre plus l'entrée. Il suffit de payer une nouvelle période à l'accueil. Vous ne repayez pas l'inscription."
+      }
+    }
+  ]
+}
+  </script>
+}
+
+<section class="tete">
+    <p class="numero condense" aria-hidden="true"><b>7</b>.6</p>
+    <h1>Vos questions</h1>
+  </section>
+  <section class="section deux-colonnes" id="questions">
+    <div class="texte">
+      <p class="chapo">Votre question n’est pas dans la liste&nbsp;?</p>
+      <p><a class="lien-fort" href="@Model.WhatsApp()" target="_blank" rel="noopener">Écrivez-nous sur WhatsApp</a></p>
+    </div>
+    <div class="liste-questions">
+      <details open><summary>Comment s’inscrire&nbsp;?</summary><p>Passez à la salle ou écrivez-nous sur WhatsApp. Vous payez l’inscription (<span>@Affichage.Nombre(Model.Inscription)</span> DH, une seule fois) et votre premier mois. Vous recevez ensuite votre QR Code personnel, à présenter à l’entrée.</p></details>
+      <details><summary>L’assurance est-elle comprise&nbsp;?</summary><p>Oui. Elle est incluse dans les <span>@Affichage.Nombre(Model.Inscription)</span> DH d’inscription. Il n’y a rien d’autre à payer pour l’assurance.</p></details>
+      <details><summary>Les journées femmes, c’est vraiment toute la journée&nbsp;?</summary><p>Oui. Le lundi, le mercredi et le vendredi, la salle est réservée aux femmes de 7&nbsp;h à minuit. Le mardi, le jeudi et le samedi sont réservés aux hommes.</p></details>
+      <details><summary>Y a-t-il un coach&nbsp;?</summary><p>Oui, deux. Salma est présente les journées femmes, Karim les journées hommes. Ils encadrent le cardio sur tapis et répondent aux questions en musculation.</p></details>
+      <details><summary>Comment se passe le paiement&nbsp;?</summary><p>Vous payez au début de votre période, à l’accueil, en espèces ou par carte. Le mensuel musculation / cardio coûte <span>@Affichage.Nombre(Model.Mensuel)</span> DH.</p></details>
+      <details><summary>Quand ont lieu les cours de taekwondo&nbsp;?</summary><p>Pour les femmes&nbsp;: lundi et mercredi, de 18&nbsp;h à 19&nbsp;h 30. Pour les hommes&nbsp;: mardi et jeudi, de 18&nbsp;h à 19&nbsp;h 30. Le taekwondo coûte <span>@Affichage.Nombre(Model.Taekwondo)</span> DH par mois.</p></details>
+      <details><summary>Peut-on faire du taekwondo et de la musculation&nbsp;?</summary><p>Oui. Les deux abonnements s’additionnent&nbsp;: <span>@Affichage.Nombre(Model.Complet)</span> DH par mois.</p></details>
+      <details><summary>Que se passe-t-il si mon abonnement est terminé&nbsp;?</summary><p>Votre QR Code n’ouvre plus l’entrée. Il suffit de payer une nouvelle période à l’accueil. Vous ne repayez pas l’inscription.</p></details>
+    </div>
+  </section>

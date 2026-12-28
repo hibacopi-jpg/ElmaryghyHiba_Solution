@@ -161,6 +161,27 @@ namespace ElmaryghyHiba_MVC.Migrations
                     b.ToTable("Adherents");
                 });
 
+            modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.HoraireJour", b =>
+                {
+                    b.Property<int>("Jour")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Ferme")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Ouvre")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Public")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.HasKey("Jour");
+
+                    b.ToTable("Horaires");
+                });
+
             modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.Paiement", b =>
                 {
                     b.Property<int>("Id")
@@ -203,6 +224,37 @@ namespace ElmaryghyHiba_MVC.Migrations
                     b.HasIndex("AdherentId");
 
                     b.ToTable("Paiements");
+                });
+
+            modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.ParametresSalle", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Adresse")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<decimal>("TarifInscription")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("TarifTaekwondo")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("Telephone")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ParametresSalle");
                 });
 
             modelBuilder.Entity("ElmaryghyHiba_MVC.Entities.QrCodePersonnel", b =>

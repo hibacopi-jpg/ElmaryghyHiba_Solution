@@ -38,6 +38,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.ExpireTimeSpan = TimeSpan.FromHours(8);
 });
 
+builder.Services.AddScoped<IParametresService, ParametresService>();
 builder.Services.AddScoped<IAdherentService, AdherentService>();
 builder.Services.AddScoped<ICatalogueService, CatalogueService>();
 builder.Services.AddScoped<IAbonnementService, AbonnementService>();

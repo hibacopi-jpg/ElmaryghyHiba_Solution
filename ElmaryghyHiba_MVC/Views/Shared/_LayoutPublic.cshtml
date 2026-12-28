@@ -1,0 +1,51 @@
+@inject IParametresService Parametres
+@{
+    var salle = await Parametres.LireAsync();
+    var racine = $"{Context.Request.Scheme}://{Context.Request.Host}";
+    var titre = ViewData["Title"]?.ToString();
+    var description = ViewData["Description"]?.ToString();
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@titre</title>
+  <meta name="description" content="@description">
+  <meta name="theme-color" content="#111111">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_MA">
+  <meta property="og:site_name" content="ZONE 7">
+  <meta property="og:title" content="@titre">
+  <meta property="og:description" content="@description">
+  <meta property="og:image" content="@racine/images/partage.jpg">
+  <link rel="icon" href="~/images/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="~/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="~/css/base.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+  @await RenderSectionAsync("Tete", required: false)
+</head>
+<body>
+
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<partial name="_IconesPublic" />
+<partial name="_MenuPublic" model="salle" />
+
+<main id="contenu">
+@RenderBody()
+</main>
+
+<partial name="_PiedPublic" model="salle" />
+
+@if (ViewData["SansWhatsApp"] == null)
+{
+  <a class="wa-flottant" href="@salle.WhatsApp("Bonjour, je voudrais des informations sur l'inscription à ZONE 7.")" target="_blank" rel="noopener" aria-label="Demander des informations sur WhatsApp">
+    <svg class="icone" aria-hidden="true"><use href="#i-message"/></svg>
+  </a>
+}
+
+<script src="~/js/main.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
