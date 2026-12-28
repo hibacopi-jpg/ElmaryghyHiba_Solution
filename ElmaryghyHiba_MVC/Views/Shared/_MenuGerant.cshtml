@@ -1,0 +1,24 @@
+@{
+    // « page » sur le lien de la page ouverte, rien sur les autres
+    var ouverte = ViewContext.RouteData.Values["controller"]?.ToString();
+    string? Page(string nom) => nom == ouverte ? "page" : null;
+}
+<header class="lateral">
+  <a class="lateral-logo" asp-controller="Dashboard" asp-action="Index" aria-label="ZONE 7, accueil de mon espace"><svg viewBox="0 0 318 100" aria-hidden="true"><g fill="currentColor"><path d="M0 0h52v20L23 80h29v20H0V80l29-60H0z"/><path fill-rule="evenodd" d="M70 0h32l10 10v80l-10 10H70L60 90V10zM80 20v60h12V20z"/><path d="M120 0h19l14 48V0h19v100h-19l-14-48v48h-19z"/><path d="M180 0h46v20h-26v20h20v20h-20v20h26v20h-46z"/></g><path fill="#ffd100" d="M238 0h80v100h-80z"/><path fill="#111" d="M250 14h56v19l-23 53h-22l22-52h-33z"/></svg></a>
+  <button class="lateral-bouton" type="button" aria-expanded="false" aria-controls="lateral-menu">Menu</button>
+  <div class="lateral-menu" id="lateral-menu">
+    <nav aria-label="Espace gérant">
+      <a asp-controller="Dashboard" asp-action="Index" aria-current="@Page("Dashboard")"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span>Tableau de bord</span></a>
+      <a asp-controller="Adherents" asp-action="Index" aria-current="@Page("Adherents")"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5c2 .8 3.2 2.7 3.5 5.5"/></svg><span>Adhérents</span></a>
+      <a asp-controller="Abonnements" asp-action="Index" aria-current="@Page("Abonnements")"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 14h4"/></svg><span>Abonnements</span></a>
+      <a asp-controller="Paiements" asp-action="Index" aria-current="@Page("Paiements")"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM6 9.5v5M18 9.5v5"/></svg><span>Paiements</span></a>
+      <a asp-controller="Scanner" asp-action="Index" aria-current="@Page("Scanner")"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/></svg><span>Scanner</span></a>
+      <a asp-controller="Acces" asp-action="Index" aria-current="@Page("Acces")"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 7.5V12l3 2"/></svg><span>Accès</span></a>
+      <a asp-controller="Parametres" asp-action="Index" aria-current="@Page("Parametres")"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5"/></svg><span>Paramètres</span></a>
+    </nav>
+    <div class="lateral-bas">
+      <a asp-controller="Home" asp-action="Index"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg><span>Voir le site</span></a>
+      <button type="submit" form="sortie"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></svg><span>Se déconnecter</span></button>
+    </div>
+  </div>
+</header>

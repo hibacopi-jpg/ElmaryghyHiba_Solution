@@ -16,7 +16,11 @@ namespace ElmaryghyHiba_MVC.Services
         public static DateTime DepuisUtc(DateTime utc) =>
             TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Fuseau);
 
-        public static DateTime VersUtc(DateTime heureLocale) =>
-            TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(heureLocale, DateTimeKind.Unspecified), Fuseau);
+        public static DateTime VersUtc(DateTime heureLocale)
+        {
+            var heure = DateTime.SpecifyKind(heureLocale, DateTimeKind.Unspecified);
+            // Le jour du changement d'heure, une heure n'existe pas : on prend la suivante
+            return TimeZoneInfo.ConvertTimeToUtc(Fuseau.IsInvalidTime(heure) ? heure.AddHours(1) : heure, Fuseau);
+        }
     }
 }

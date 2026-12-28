@@ -1,3 +1,4 @@
+using System.Data;
 using ElmaryghyHiba_MVC.Data;
 using ElmaryghyHiba_MVC.Entities;
 using ElmaryghyHiba_MVC.Models;
@@ -9,10 +10,15 @@ namespace ElmaryghyHiba_MVC.Services
     public class AbonnementService : IAbonnementService
     {
         private readonly GymDbContext _context;
+        private readonly IParametresService _parametres;
+        private readonly IAdherentService _adherents;
 
-        public AbonnementService(GymDbContext context, IConfiguration configuration)
+        public AbonnementService(GymDbContext context, IParametresService parametres, IAdherentService adherents,
+            IConfiguration configuration)
         {
             _context = context;
+            _parametres = parametres;
+            _adherents = adherents;
             JoursProcheExpiration = configuration.GetValue("GymManager:JoursProcheExpiration", 7);
         }
 
@@ -26,140 +32,200 @@ namespace ElmaryghyHiba_MVC.Services
             (formule == Formule.Taekwondo ? 0 : type.PrixDefaut)
             + (formule == Formule.Musculation ? 0 : tarifTaekwondo * type.DureeMois);
 
-        public Task<List<Abonnement>> ListerAsync(string? filtre = null, string? recherche = null)
+        /// <summary>1 mois à partir du 01/03 se termine le 31/03 (dernier jour compris).</summary>
+        public static DateTime CalculerFin(DateTime debut, int mois) => debut.Date.AddMonths(mois).AddDays(-1);
+
+        /// <summary>Actif aujourd'hui et terminé dans les prochains jours.</summary>
+        public static bool ExpireBientot(Abonnement a, DateTime jour, int jours) =>
+            a.StatutAu(jour) == StatutAbonnement.Actif && a.ContientLe(jour) && a.DateFin <= jour.AddDays(jours);
+
+        public async Task<AbonnementsIndexViewModel> ListerAsync(string? q, string? statut, int? type, int? nombre)
         {
             var jour = HeureMaroc.Aujourdhui;
             var limite = jour.AddDays(JoursProcheExpiration);
-
-            var query = _context.Abonnements.AsNoTracking()
-                .Include(a => a.Adherent)
-                .Include(a => a.TypeAbonnement)
-                .Include(a => a.Paiements)
-                .AsQueryable();
-
-            query = filtre switch
+            var query = _context.Abonnements.AsNoTracking();
+            query = statut switch
             {
-                "actifs" => query.Where(a => a.Statut == StatutAbonnement.Actif && a.DateFin >= jour),
+                "actif" => query.Where(a => a.Statut == StatutAbonnement.Actif && a.DateFin >= jour),
                 "attente" => query.Where(a => a.Statut == StatutAbonnement.EnAttentePaiement && a.DateFin >= jour),
-                "suspendus" => query.Where(a => a.Statut == StatutAbonnement.Suspendu && a.DateFin >= jour),
-                "expires" => query.Where(a => a.DateFin < jour),
-                "proches" => query.Where(a => a.Statut != StatutAbonnement.Suspendu
+                "suspendu" => query.Where(a => a.Statut == StatutAbonnement.Suspendu && a.DateFin >= jour),
+                "expire" => query.Where(a => a.DateFin < jour),
+                "bientot" => query.Where(a => a.Statut == StatutAbonnement.Actif && a.Adherent!.EstActif
                                            && a.DateDebut <= jour && a.DateFin >= jour && a.DateFin <= limite),
                 _ => query
             };
-
-            if (!string.IsNullOrWhiteSpace(recherche))
+            if (type != null)
             {
-                recherche = recherche.Trim();
-                query = query.Where(a => (a.Adherent!.Nom + " " + a.Adherent.Prenom).Contains(recherche)
-                                      || (a.Adherent.Prenom + " " + a.Adherent.Nom).Contains(recherche)
-                                      || a.Adherent.Telephone.Contains(recherche));
+                query = query.Where(a => a.TypeAbonnementId == type);
+            }
+            if (!string.IsNullOrWhiteSpace(q))
+            {
+                var ids = _context.Adherents.ParNom(q.Trim()).Select(a => a.Id);
+                query = query.Where(a => ids.Contains(a.AdherentId));
             }
 
-            return query.OrderBy(a => a.DateFin).ToListAsync();
+            var suite = SuiteViewModel.Creer(await query.CountAsync(), nombre, 25);
+            return new AbonnementsIndexViewModel
+            {
+                Q = q,
+                Statut = statut,
+                Type = type,
+                Jour = jour,
+                JoursProcheExpiration = JoursProcheExpiration,
+                Types = (await _parametres.LireAsync()).Types,
+                Lignes = await query.Include(a => a.Adherent).Include(a => a.TypeAbonnement).Include(a => a.Paiements)
+                    .OrderByDescending(a => a.DateDebut).ThenByDescending(a => a.Id)
+                    .Take(suite.Affiches).ToListAsync(),
+                Suite = suite
+            };
         }
 
-        public Task<Abonnement?> TrouverAsync(int id) =>
-            _context.Abonnements
-                .Include(a => a.Adherent)
-                .Include(a => a.TypeAbonnement)
-                .Include(a => a.Paiements)
-                .FirstOrDefaultAsync(a => a.Id == id);
+        public async Task<AbonnementViewModel?> PreparerAsync(int? adherentId, int? id)
+        {
+            var model = new AbonnementViewModel { AdherentId = adherentId, Formule = Formule.Musculation };
+            if (id != null)
+            {
+                var abonnement = await TrouverAsync(id.Value);
+                if (abonnement == null)
+                {
+                    return null;
+                }
+                model.Id = abonnement.Id;
+                model.AdherentId = abonnement.AdherentId;
+                model.TypeAbonnementId = abonnement.TypeAbonnementId;
+                model.Formule = abonnement.Formule;
+                model.DateDebut = abonnement.DateDebut;
+            }
+            else if (adherentId != null && await _adherents.TrouverAsync(adherentId.Value) == null)
+            {
+                return null;
+            }
+
+            model.TypeAbonnementId ??= (await _parametres.LireAsync()).Types.FirstOrDefault()?.Id;
+            model.DateDebut ??= adherentId == null ? HeureMaroc.Aujourdhui : await ProchainDebutAsync(adherentId.Value);
+            model.AdherentFixe = model.AdherentId != null;
+            await CompleterAsync(model);
+            return model;
+        }
+
+        public async Task CompleterAsync(AbonnementViewModel model)
+        {
+            model.Types = (await _parametres.LireAsync()).Types;
+            model.Adherents = await _adherents.ListerActifsAsync();
+            if (model.AdherentFixe && await _adherents.TrouverAsync(model.AdherentId ?? 0) is { } adherent)
+            {
+                model.NomAdherent = $"{adherent.Prenom} {adherent.Nom}";
+            }
+            if (model.TypeAbonnementId != null && model.Formule != null)
+            {
+                model.Calcul = await CalculerAsync(null, model.TypeAbonnementId.Value, model.Formule.Value, model.DateDebut);
+            }
+        }
+
+        public async Task<CalculAbonnement> CalculerAsync(int? adherentId, int typeId, Formule formule, DateTime? debut)
+        {
+            var salle = await _parametres.LireAsync();
+            var type = salle.Types.FirstOrDefault(t => t.Id == typeId);
+            if (debut == null && adherentId != null)
+            {
+                debut = await ProchainDebutAsync(adherentId.Value);
+            }
+            return type == null
+                ? new CalculAbonnement(debut, null, 0)
+                : new CalculAbonnement(debut, debut == null ? null : CalculerFin(debut.Value, type.DureeMois),
+                    CalculerPrix(type, formule, salle.Taekwondo));
+        }
+
+        // Premier jour libre : aujourd'hui, ou le lendemain du dernier abonnement
+        private async Task<DateTime> ProchainDebutAsync(int adherentId)
+        {
+            var jour = HeureMaroc.Aujourdhui;
+            var fin = await _context.Abonnements.Where(a => a.AdherentId == adherentId)
+                .MaxAsync(a => (DateTime?)a.DateFin);
+            return fin >= jour ? fin.Value.AddDays(1) : jour;
+        }
 
         public async Task<ResultatOperation> EnregistrerAsync(AbonnementViewModel model)
         {
-            var type = await _context.TypesAbonnement.FindAsync(model.TypeAbonnementId);
-            if (type == null || !await _context.Adherents.AnyAsync(a => a.Id == model.AdherentId))
+            // Serializable : deux enregistrements en même temps ne peuvent pas créer deux périodes qui se chevauchent
+            await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+            var salle = await _parametres.LireAsync();
+            var type = salle.Types.FirstOrDefault(t => t.Id == model.TypeAbonnementId);
+            if (type == null)
             {
-                return ResultatOperation.Echec("Adhérent ou type d'abonnement introuvable.");
+                return ResultatOperation.Echec("Choisissez une durée.", nameof(model.TypeAbonnementId));
             }
-
-            // RG03 : date de fin et prix proposés d'après le type.
-            // Exemple : 1 mois à partir du 01/03 se termine le 31/03 (dernier jour inclus).
-            var debut = model.DateDebut!.Value.Date;
-            var fin = model.DateFin?.Date ?? debut.AddMonths(type.DureeMois).AddDays(-1);
-            var prix = model.Prix ?? type.PrixDefaut;
-
-            if (fin <= debut)
+            var adherent = await _context.Adherents.FindAsync(model.AdherentId);
+            if (adherent == null)
             {
-                return ResultatOperation.Echec("La date de fin doit être postérieure à la date de début.");
+                return ResultatOperation.Echec("Choisissez un adhérent.", nameof(model.AdherentId));
             }
-
-            // RG05 : pas de chevauchement avec un autre abonnement du même adhérent
-            var conflit = await _context.Abonnements.AsNoTracking().FirstOrDefaultAsync(a =>
-                a.AdherentId == model.AdherentId && a.Id != model.Id
-                && a.DateDebut <= fin && a.DateFin >= debut);
-            if (conflit != null)
+            if (!adherent.EstActif)
             {
                 return ResultatOperation.Echec(
-                    $"Cet adhérent a déjà un abonnement du {conflit.DateDebut:dd/MM/yyyy} au {conflit.DateFin:dd/MM/yyyy}. "
-                    + "Les périodes ne doivent pas se chevaucher.");
+                    "Cet adhérent est désactivé. Réactivez-le avant de créer un abonnement.", nameof(model.AdherentId));
             }
 
-            Abonnement? abonnement;
-            if (model.Id == 0)
-            {
-                abonnement = new Abonnement
-                {
-                    AdherentId = model.AdherentId!.Value,
-                    Statut = StatutAbonnement.EnAttentePaiement // RG06
-                };
-                _context.Abonnements.Add(abonnement);
-            }
-            else
+            Abonnement? abonnement = null;
+            if (model.Id != 0)
             {
                 abonnement = await TrouverAsync(model.Id);
-                if (abonnement == null || abonnement.AdherentId != model.AdherentId)
+                if (abonnement == null || abonnement.AdherentId != adherent.Id)
                 {
                     return ResultatOperation.Echec("Abonnement introuvable.");
                 }
-
-                // RG07 : les paiements validés doivent rester dans les dates de l'abonnement
-                if (abonnement.Paiements.Any(p => p.Statut == StatutPaiement.Valide
-                                               && (p.PeriodeDebut < debut || p.PeriodeFin > fin)))
+                if (abonnement.ResteAPayer() < abonnement.Prix)
                 {
-                    return ResultatOperation.Echec(
-                        "Un paiement validé couvre une période en dehors de ces dates. Annulez-le d'abord.");
+                    return ResultatOperation.Echec("Cet abonnement a déjà un paiement : il ne peut plus être modifié.",
+                        nameof(model.DateDebut));
                 }
             }
 
+            // RG05 : pas de chevauchement avec un autre abonnement de la même personne
+            var debut = model.DateDebut!.Value.Date;
+            var fin = CalculerFin(debut, type.DureeMois);
+            var conflit = await _context.Abonnements.AsNoTracking().FirstOrDefaultAsync(a =>
+                a.AdherentId == adherent.Id && a.Id != model.Id && a.DateDebut <= fin && a.DateFin >= debut);
+            if (conflit != null)
+            {
+                return ResultatOperation.Echec("Un abonnement couvre déjà la période du "
+                    + $"{Affichage.Date(conflit.DateDebut)} au {Affichage.Date(conflit.DateFin)}.", nameof(model.DateDebut));
+            }
+
+            if (abonnement == null)
+            {
+                abonnement = new Abonnement { AdherentId = adherent.Id };
+                _context.Abonnements.Add(abonnement);
+            }
             abonnement.TypeAbonnementId = type.Id;
+            abonnement.Formule = model.Formule!.Value;
             abonnement.DateDebut = debut;
             abonnement.DateFin = fin;
-            abonnement.Prix = prix;
-            abonnement.RecalculerStatut();
-
+            abonnement.Prix = CalculerPrix(type, abonnement.Formule, salle.Taekwondo);
+            abonnement.RecalculerStatut(); // RG06 : en attente tant que rien n'est payé
             await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
             return ResultatOperation.Ok(model.Id == 0
-                ? "Abonnement créé. Il est en attente de paiement."
-                : "Abonnement modifié.");
+                ? "Abonnement créé. Il sera actif après le paiement."
+                : "Abonnement modifié.", abonnement.Id);
         }
 
-        public async Task<ResultatOperation> SuspendreAsync(int id)
+        public async Task<ResultatOperation> ChangerSuspensionAsync(int id)
         {
             var abonnement = await TrouverAsync(id);
             if (abonnement == null || abonnement.StatutAu(HeureMaroc.Aujourdhui) == StatutAbonnement.Expire)
             {
-                return ResultatOperation.Echec("Seul un abonnement non expiré peut être suspendu.");
+                return ResultatOperation.Echec("Un abonnement terminé ne peut pas être suspendu.");
             }
 
-            abonnement.Statut = StatutAbonnement.Suspendu;
+            var suspendre = abonnement.Statut != StatutAbonnement.Suspendu;
+            // Suspension levée : il redevient actif ou en attente, selon ce qui est déjà payé
+            abonnement.Statut = suspendre ? StatutAbonnement.Suspendu : abonnement.StatutSelonPaiements();
             await _context.SaveChangesAsync();
-            return ResultatOperation.Ok("Abonnement suspendu.");
+            return ResultatOperation.Ok(suspendre ? "Abonnement suspendu." : "Suspension levée.");
         }
 
-        public async Task<ResultatOperation> ReactiverAsync(int id)
-        {
-            var abonnement = await TrouverAsync(id);
-            if (abonnement == null || abonnement.Statut != StatutAbonnement.Suspendu)
-            {
-                return ResultatOperation.Echec("Cet abonnement n'est pas suspendu.");
-            }
-
-            // Il redevient Actif ou En attente, selon les paiements déjà enregistrés
-            abonnement.Statut = abonnement.StatutSelonPaiements();
-            await _context.SaveChangesAsync();
-            return ResultatOperation.Ok($"Suspension levée. Statut : {abonnement.Statut.Texte()}.");
-        }
+        private Task<Abonnement?> TrouverAsync(int id) =>
+            _context.Abonnements.Include(a => a.Paiements).FirstOrDefaultAsync(a => a.Id == id);
     }
 }

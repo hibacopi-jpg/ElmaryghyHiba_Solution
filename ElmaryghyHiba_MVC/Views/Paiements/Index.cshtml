@@ -1,71 +1,69 @@
-@model List<Paiement>
+@model PaiementsIndexViewModel
 @{
     ViewData["Title"] = "Paiements";
-    var total = Model.Where(p => p.Statut == StatutPaiement.Valide).Sum(p => p.Montant);
+    var total = Model.Suite.Total;
+    var francais = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
+    var mois = Model.MoisDisponibles.Select(m => new SelectListItem(m.ToString("MMMM yyyy", francais), m.ToString("yyyy-MM")));
 }
-
-<div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
-    <h2 class="mb-0">Historique des paiements</h2>
-    <div>
-        <a asp-action="Impayes" class="btn btn-outline-danger">Voir les impayés</a>
-        <a asp-action="ExporterCsv" asp-route-recherche="@ViewData["Recherche"]" asp-route-du="@ViewData["Du"]"
-           asp-route-au="@ViewData["Au"]" class="btn btn-outline-secondary">Exporter en CSV</a>
-    </div>
-</div>
-
-<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
-    <div class="col-md-4">
-        <label class="form-label" for="recherche">Adhérent</label>
-        <input id="recherche" name="recherche" value="@ViewData["Recherche"]" class="form-control" placeholder="Nom ou téléphone" />
-    </div>
-    <div class="col-6 col-md-2">
-        <label class="form-label" for="du">Du</label>
-        <input id="du" type="date" name="du" value="@ViewData["Du"]" class="form-control" />
-    </div>
-    <div class="col-6 col-md-2">
-        <label class="form-label" for="au">Au</label>
-        <input id="au" type="date" name="au" value="@ViewData["Au"]" class="form-control" />
-    </div>
-    <div class="col-md-4">
-        <button class="btn btn-primary">Filtrer</button>
-        <a asp-action="Index" class="btn btn-outline-secondary">Tout</a>
-    </div>
-</form>
-
-@if (Model.Count == 0)
+<header class="barre-titre"><h1>Paiements</h1><div class="actions"><a class="bouton bouton-filet" asp-action="ExporterCsv" data-export>Exporter en CSV</a><button class="bouton bouton-plein" type="button" data-fenetre="@Url.Action("Create")">Enregistrer un paiement</button></div></header>
+<section class="bloc impayes" id="impayes"><h2>À encaisser</h2><div data-impayes data-zone="impayes">
+@if (Model.Impayes.Count == 0)
 {
-    <p>Aucun paiement trouvé. Pour en ajouter un, ouvrez la fiche d'un adhérent.</p>
+  <p class="vide">Tout est payé.</p>
 }
 else
 {
-    <p>Total des paiements validés affichés : <strong>@total.ToString("N2") DH</strong></p>
-    <div class="table-responsive">
-        <table class="table table-striped">
-            <thead>
-                <tr><th>Date</th><th>Adhérent</th><th>Type</th><th>Période payée</th><th>Montant</th><th>Mode</th><th>Statut</th><th></th></tr>
-            </thead>
-            <tbody>
-                @foreach (var p in Model)
-                {
-                    <tr>
-                        <td>@HeureMaroc.DepuisUtc(p.DatePaiement).ToString("dd/MM/yyyy")</td>
-                        <td><a asp-controller="Adherents" asp-action="Details" asp-route-id="@p.AdherentId">@p.Adherent!.Prenom @p.Adherent.Nom</a></td>
-                        <td>@p.Abonnement?.TypeAbonnement?.Libelle ?? "Inscription"</td>
-                        <td>@p.PeriodeDebut?.ToString("dd/MM/yyyy") - @p.PeriodeFin?.ToString("dd/MM/yyyy")</td>
-                        <td>@p.Montant.ToString("N2") DH</td>
-                        <td>@p.ModePaiement.Texte()</td>
-                        <td><span class="badge @(p.Statut == StatutPaiement.Valide ? "bg-success" : "bg-secondary")">@p.Statut.Texte()</span></td>
-                        <td>
-                            @if (p.Statut == StatutPaiement.Valide)
-                            {
-                                <form asp-action="Annuler" asp-route-id="@p.Id" method="post">
-                                    <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Annuler ce paiement ?');">Annuler</button>
-                                </form>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+  <table class="tableau">
+    <thead><tr><th scope="col" class="principal">Adhérent</th><th scope="col">Pour</th><th scope="col" class="nombre droite">Montant</th><th scope="col" class="boutons-ligne"><span class="cache">Actions</span></th></tr></thead>
+    <tbody>
+    @foreach (var d in Model.Impayes)
+    {
+      <tr>
+        <td data-l="Adhérent" class="principal"><a asp-controller="Adherents" asp-action="Details" asp-route-id="@d.AdherentId">@d.NomAdherent</a></td>
+        <td data-l="Pour">@d.Libelle</td>
+        <td data-l="Montant" class="nombre droite">@Affichage.Dh(d.Montant)</td>
+        <td data-l="" class="boutons-ligne"><button type="button" data-fenetre="@Url.Action("Create", new { adherentId = d.AdherentId, objet = d.Cle })">Encaisser</button></td>
+      </tr>
+    }
+    </tbody>
+  </table>
+  <partial name="_Suite" model="Model.SuiteImpayes" />
+}
+</div></section>
+<h2 class="sous-titre">Historique</h2>
+<form class="filtres" method="get" data-filtres>
+  <div class="champ grand"><label for="f-q">Nom de l’adhérent</label><input id="f-q" asp-for="Q" type="search" autocomplete="off"></div>
+  <div class="champ"><label for="f-mois">Mois</label><select id="f-mois" asp-for="Mois" asp-items="mois"><option value="">Tous</option></select></div>
+  <div class="champ"><label for="f-mode">Mode</label><select id="f-mode" asp-for="Mode"><option value="">Tous</option><option value="Especes">Espèces</option><option value="CarteBancaire">Carte</option></select></div>
+</form>
+<p class="compte" role="status" data-zone="compte">@total @(total > 1 ? "paiements" : "paiement"), total @Affichage.Dh(Model.Total)</p>
+<div data-liste data-zone="liste">
+@if (total == 0)
+{
+  <p class="vide">Aucun paiement ne correspond aux filtres.</p>
+}
+else
+{
+  <table class="tableau dense">
+    <thead><tr><th scope="col" class="nombre">Date</th><th scope="col" class="principal">Adhérent</th><th scope="col">Payé pour</th><th scope="col">Mode</th><th scope="col" class="nombre droite">Montant</th><th scope="col" class="boutons-ligne"><span class="cache">Actions</span></th></tr></thead>
+    <tbody>
+    @foreach (var p in Model.Lignes)
+    {
+      <tr class="@(p.Statut == StatutPaiement.Annule ? "inactif" : "")">
+        <td data-l="Date" class="nombre">@Affichage.Date(HeureMaroc.DepuisUtc(p.DatePaiement))</td>
+        <td data-l="Adhérent" class="principal"><a asp-controller="Adherents" asp-action="Details" asp-route-id="@p.AdherentId">@p.Adherent!.Prenom @p.Adherent.Nom</a></td>
+        <td data-l="Payé pour">@Affichage.PayePour(p.Abonnement)</td>
+        <td data-l="Mode">@p.ModePaiement.Texte()</td>
+        <td data-l="Montant" class="nombre droite">@Affichage.Dh(p.Montant)</td>
+        <td data-l="" class="boutons-ligne"><partial name="_AnnulerPaiement" model="p" /></td>
+      </tr>
+    }
+    </tbody>
+  </table>
+  <partial name="_Suite" model="Model.Suite" />
+}
+</div>
+
+@section Scripts {
+  <script src="~/js/formulaires.js" asp-append-version="true"></script>
 }

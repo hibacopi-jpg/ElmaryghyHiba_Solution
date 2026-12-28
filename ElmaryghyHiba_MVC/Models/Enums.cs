@@ -8,6 +8,17 @@ namespace ElmaryghyHiba_MVC.Models
         Expire
     }
 
+    /// <summary>Statut affiché pour une personne : désactivée, sinon le statut de son abonnement en cours.</summary>
+    public enum Situation
+    {
+        Actif,
+        Attente,
+        Expire,
+        Suspendu,
+        Aucun,
+        Desactive
+    }
+
     public enum ModePaiement
     {
         Especes,

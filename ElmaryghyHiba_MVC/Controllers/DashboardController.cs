@@ -5,9 +5,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ElmaryghyHiba_MVC.Controllers
 {
-    // EG02 : tableau de bord du gérant
+    // EG02 : tableau de bord
     [Authorize(Roles = Roles.Gerant)]
-    public class DashboardController : Controller
+    public class DashboardController : GerantController
     {
         private readonly IDashboardService _dashboard;
 

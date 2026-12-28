@@ -1,0 +1,38 @@
+@model PaiementViewModel
+@{
+    Layout = Context.Request.EstAjax() ? null : "_LayoutFenetre";
+    ViewData["Title"] = "Enregistrer un paiement";
+}
+<form asp-action="Enregistrer" method="post" novalidate data-paiement="@Url.Action("Dus")">
+  <h2>Enregistrer un paiement</h2>
+  <div asp-validation-summary="ModelOnly" class="erreur" role="alert"></div>
+  <div class="fenetre-corps">
+    <div class="champ"><label asp-for="AdherentId"></label><select asp-for="AdherentId"><option value="">Choisir un adhérent</option>@foreach (var a in Model.Adherents){<option value="@a.Id">@a.Nom @a.Prenom</option>}</select><span asp-validation-for="AdherentId"></span></div>
+    <div class="champ"><label asp-for="Objet"></label><select asp-for="Objet">
+      @foreach (var d in Model.Dus)
+      {
+        <option value="@d.Cle" data-montant="@((int)d.Montant)">@d.Libelle (@Affichage.Dh(d.Montant))</option>
+      }
+      @if (Model.Dus.Count == 0)
+      {
+        <option value="">@(Model.AdherentId == null ? "Choisissez d’abord un adhérent" : "Rien à payer : créez d’abord un abonnement")</option>
+      }
+    </select><span asp-validation-for="Objet"></span></div>
+    <div class="paire">
+      <div class="champ"><label asp-for="Montant"></label><input asp-for="Montant" min="1" step="1" data-msg-min="Écrivez un montant en dirhams, sans virgule." data-msg-step="Écrivez un montant en dirhams, sans virgule." data-msg-number="Écrivez un montant en dirhams, sans virgule." inputmode="numeric"><span asp-validation-for="Montant"></span></div>
+      <div class="champ"><label asp-for="Date"></label><input asp-for="Date" max="@Affichage.DateChamp(HeureMaroc.Aujourdhui)" data-msg-max="La date ne peut pas être dans le futur."><span asp-validation-for="Date"></span></div>
+    </div>
+    <fieldset class="champ"><legend class="legende">Mode de paiement</legend>
+      <div class="boutons-choix">
+      @foreach (var m in Enum.GetValues<ModePaiement>())
+      {
+        <label><input type="radio" asp-for="Mode" id="mode-@m" value="@m"><span>@m.Texte()</span></label>
+      }
+      </div><span asp-validation-for="Mode"></span>
+    </fieldset>
+  </div>
+  <div class="fenetre-actions">
+    <a class="bouton bouton-filet" asp-action="Index" data-annuler>Annuler</a>
+    <button class="bouton bouton-plein" type="submit">Enregistrer le paiement</button>
+  </div>
+</form>

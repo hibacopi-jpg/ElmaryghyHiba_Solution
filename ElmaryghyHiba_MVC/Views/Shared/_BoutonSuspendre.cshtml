@@ -1,0 +1,9 @@
+@model Abonnement
+@{
+    var url = Url.Action("Suspendre", "Abonnements", new { id = Model.Id });
+    var classe = ViewData["Classe"] as string;
+}
+@if (Model.Statut == StatutAbonnement.Suspendu)
+{<button type="button" class="@classe" data-poster="@url">Lever la suspension</button>}
+else
+{<button type="button" class="@classe" data-poster="@url" data-titre="Suspendre l'abonnement" data-texte="L’entrée sera refusée tant que la suspension n’est pas levée. La date de fin ne change pas." data-valider="Suspendre">Suspendre</button>}

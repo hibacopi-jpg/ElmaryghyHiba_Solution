@@ -24,11 +24,5 @@ namespace ElmaryghyHiba_MVC.Entities
         /// <summary>RG07 : un paiement annulé garde sa ligne, avec la date et la raison.</summary>
         public DateTime? DateAnnulation { get; set; }
         public string? MotifAnnulation { get; set; }
-
-        /// <summary>Vrai si le paiement est validé et que sa période contient ce jour.</summary>
-        public bool Couvre(DateTime jour) =>
-            Statut == StatutPaiement.Valide
-            && PeriodeDebut <= jour.Date
-            && PeriodeFin >= jour.Date;
     }
 }

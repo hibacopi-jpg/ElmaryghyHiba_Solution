@@ -1,0 +1,18 @@
+@model AnnulationPaiementViewModel
+@{
+    Layout = Context.Request.EstAjax() ? null : "_LayoutFenetre";
+    ViewData["Title"] = "Annuler ce paiement";
+    var p = Model.Paiement!;
+}
+<form asp-action="Annuler" asp-route-id="@Model.Id" method="post" novalidate>
+  <h2>Annuler ce paiement</h2>
+  <div asp-validation-summary="ModelOnly" class="erreur" role="alert"></div>
+  <div class="fenetre-corps">
+    <p>@Affichage.Dh(p.Montant) du @Affichage.Date(HeureMaroc.DepuisUtc(p.DatePaiement)), @p.Adherent!.Prenom @p.Adherent.Nom. La ligne reste visible dans l’historique, avec la mention « Annulé ».</p>
+    <div class="champ"><label asp-for="Motif"></label><input asp-for="Motif"><span asp-validation-for="Motif"></span></div>
+  </div>
+  <div class="fenetre-actions">
+    <a class="bouton bouton-filet" asp-action="Index" data-annuler>Annuler</a>
+    <button class="bouton bouton-danger" type="submit">Annuler le paiement</button>
+  </div>
+</form>

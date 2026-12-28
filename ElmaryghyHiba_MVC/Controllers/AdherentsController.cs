@@ -6,8 +6,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ElmaryghyHiba_MVC.Controllers
 {
+    // EG03 à EG06 : adhérents - EG13 : QR d'activation - EG19 : régénérer le QR personnel
     [Authorize(Roles = Roles.Gerant)]
-    public class AdherentsController : Controller
+    public class AdherentsController : GerantController
     {
         private readonly IAdherentService _adherents;
         private readonly IQrCodeService _qrCodes;
@@ -17,115 +18,103 @@ namespace ElmaryghyHiba_MVC.Controllers
         public AdherentsController(IAdherentService adherents, IQrCodeService qrCodes,
             IActivationService activation, IConfiguration configuration)
         {
+            _adherents = adherents;
+            _qrCodes = qrCodes;
             _activation = activation;
             _configuration = configuration;
-            _qrCodes = qrCodes;
-            _adherents = adherents;
         }
 
-        // Liste + recherche par nom, prénom ou téléphone (EG06)
-        public async Task<IActionResult> Index(string? recherche)
-        {
-            ViewData["Recherche"] = recherche;
-            return View(await _adherents.RechercherAsync(recherche));
-        }
+        public async Task<IActionResult> Index(string? q, Situation? statut, Genre? genre, int? nombre) =>
+            View(await _adherents.ListerAsync(q, statut, genre, nombre));
 
-        // Fiche complète de l'adhérent
-        public async Task<IActionResult> Details(int id)
+        public async Task<IActionResult> Details(int id, int? paiements, int? acces)
         {
-            var adherent = await _adherents.TrouverFicheAsync(id);
-            return adherent == null ? NotFound() : View(adherent);
-        }
-
-        // ---------- Ajouter (EG03) ----------
-        [HttpGet]
-        public IActionResult Create()
-        {
-            return View();
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(AdherentCreateViewModel model)
-        {
-            await VerifierTelephoneAsync(model.Telephone);
-            if (!ModelState.IsValid)
+            var fiche = await _adherents.LireFicheAsync(id, paiements, acces);
+            if (fiche == null)
             {
-                return View(model);
+                Response.StatusCode = StatusCodes.Status404NotFound;
+                return View("Introuvable");
             }
-
-            var adherent = await _adherents.CreerAsync(model);
-
-            TempData["Message"] = "Adhérent ajouté avec succès.";
-            return await PreparerActivationAsync(adherent.Id);
+            return View(fiche);
         }
 
-        // ---------- Modifier (EG04) ----------
+        // ---------- Ajouter et modifier : même formulaire ----------
+
+        [HttpGet]
+        public IActionResult Create() => View("Formulaire", new AdherentViewModel());
+
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
             var adherent = await _adherents.TrouverAsync(id);
-            if (adherent == null)
-            {
-                return NotFound();
-            }
-
-            return View(new AdherentEditViewModel
-            {
-                Id = adherent.Id,
-                Nom = adherent.Nom,
-                Prenom = adherent.Prenom,
-                Telephone = adherent.Telephone,
-                Email = adherent.Email
-            });
+            return adherent == null
+                ? NotFound()
+                : View("Formulaire", new AdherentViewModel
+                {
+                    Id = adherent.Id,
+                    Prenom = adherent.Prenom,
+                    Nom = adherent.Nom,
+                    Telephone = Affichage.Telephone(adherent.Telephone),
+                    Genre = adherent.Genre
+                });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, AdherentEditViewModel model)
+        public async Task<IActionResult> Enregistrer(AdherentViewModel model)
         {
-            if (id != model.Id)
+            if (ModelState.IsValid)
             {
-                return BadRequest();
+                var resultat = await _adherents.EnregistrerAsync(model);
+                if (resultat.Succes)
+                {
+                    var fiche = Url.Action(nameof(Details), new { id = resultat.Id })!;
+                    return model.Id == 0 ? Ouvrir(resultat, fiche) : Terminer(resultat, fiche);
+                }
+                AjouterErreur(resultat);
             }
-
-            await VerifierTelephoneAsync(model.Telephone, id);
-            if (!ModelState.IsValid)
-            {
-                return View(model);
-            }
-
-            if (!await _adherents.ModifierAsync(model))
-            {
-                return NotFound();
-            }
-
-            TempData["Message"] = "Adhérent modifié avec succès.";
-            return RedirectToAction(nameof(Details), new { id });
+            return View("Formulaire", model);
         }
 
         // ---------- Désactiver / Réactiver (EG05, RG14 : jamais de suppression) ----------
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ChangerStatut(int id)
+        public async Task<IActionResult> ChangerStatut(int id) =>
+            Terminer(await _adherents.ChangerStatutAsync(id), Url.Action(nameof(Details), new { id })!);
+
+        // ---------- QR Code personnel ----------
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RegenererQr(int id)
         {
-            var adherent = await _adherents.ChangerStatutAsync(id);
-            if (adherent == null)
+            if (await _adherents.TrouverAsync(id) == null)
             {
                 return NotFound();
             }
-
-            TempData["Message"] = adherent.EstActif ? "Adhérent réactivé." : "Adhérent désactivé.";
-            return RedirectToAction(nameof(Index));
+            await _qrCodes.CreerQrPersonnelAsync(id);
+            return Terminer(ResultatOperation.Ok("Nouveau QR Code créé."), Url.Action(nameof(Details), new { id })!);
         }
 
-        // ---------- QR Code d'activation (EG13) ----------
+        // ---------- QR Code d'activation : l'adhérent choisit son mot de passe (EG13) ----------
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public Task<IActionResult> GenererActivation(int id) => PreparerActivationAsync(id);
+        public async Task<IActionResult> GenererActivation(int id)
+        {
+            var jeton = await _activation.GenererJetonAsync(id);
+            if (jeton == null)
+            {
+                return Terminer(ResultatOperation.Echec("Activation impossible : compte déjà activé ou adhérent désactivé."),
+                    Url.Action(nameof(Details), new { id })!);
+            }
+            TempData["ActivationAdherent"] = id;
+            TempData["ActivationJeton"] = jeton;
+            return Ouvrir(ResultatOperation.Ok("QR d'activation créé."), Url.Action(nameof(QrActivation), new { id })!);
+        }
 
         [HttpGet]
-        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public async Task<IActionResult> QrActivation(int id)
         {
             var adherent = await _adherents.TrouverAsync(id);
@@ -156,57 +145,6 @@ namespace ElmaryghyHiba_MVC.Controllers
                 Lien = lien,
                 Image = lien == null ? null : _qrCodes.GenererImage(lien)
             });
-        }
-
-        private async Task<IActionResult> PreparerActivationAsync(int id)
-        {
-            var jeton = await _activation.GenererJetonAsync(id);
-            if (jeton == null)
-            {
-                TempData["Erreur"] = "Activation impossible : compte déjà activé ou adhérent désactivé.";
-                return RedirectToAction(nameof(Details), new { id });
-            }
-
-            TempData["ActivationAdherent"] = id;
-            TempData["ActivationJeton"] = jeton;
-            return RedirectToAction(nameof(QrActivation), new { id });
-        }
-
-        // ---------- QR Code personnel (EG19) ----------
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> RevoquerQr(int id)
-        {
-            await _qrCodes.RevoquerAsync(id);
-            TempData["Message"] = "QR Code révoqué. Il sera refusé au prochain scan.";
-            return RedirectToAction(nameof(Details), new { id });
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> RegenererQr(int id)
-        {
-            var adherent = await _adherents.TrouverAsync(id);
-            if (adherent?.UtilisateurId == null)
-            {
-                TempData["Erreur"] = "L'adhérent doit d'abord activer son compte.";
-            }
-            else
-            {
-                await _qrCodes.CreerQrPersonnelAsync(id);
-                TempData["Message"] = "Nouveau QR Code créé. L'adhérent le verra dans son espace.";
-            }
-            return RedirectToAction(nameof(Details), new { id });
-        }
-
-        // RG02 : téléphone unique (sauf pour l'adhérent lui-même)
-        private async Task VerifierTelephoneAsync(string telephone, int? saufId = null)
-        {
-            if (await _adherents.TelephoneExisteAsync(telephone, saufId))
-            {
-                ModelState.AddModelError(nameof(AdherentCreateViewModel.Telephone),
-                    "Ce numéro de téléphone est déjà utilisé.");
-            }
         }
     }
 }

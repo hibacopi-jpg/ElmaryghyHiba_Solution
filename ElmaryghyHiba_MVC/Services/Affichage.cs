@@ -50,6 +50,17 @@ namespace ElmaryghyHiba_MVC.Services
         public static string Plage(HoraireJour h) =>
             h.Public == PublicJour.Ferme ? "Fermé" : $"{Heure(h.Ouvre)} à {Heure(h.Ferme)}";
 
+        /// <summary>Youssef El Amrani → « YA » (on saute « El » et « Al »).</summary>
+        public static string Initiales(string prenom, string nom)
+        {
+            var court = nom.StartsWith("El ") || nom.StartsWith("Al ") ? nom[3..] : nom;
+            return (prenom[..1] + court[..1]).ToUpper(Francais);
+        }
+
+        /// <summary>« Mensuel, 01/12/2026 au 31/12/2026 » ou « Inscription + assurance ».</summary>
+        public static string PayePour(Abonnement? a) =>
+            a == null ? "Inscription + assurance" : $"{a.TypeAbonnement!.Libelle}, {Date(a.DateDebut)} au {Date(a.DateFin)}";
+
         /// <summary>« Femmes », « Hommes » ou « Fermé ».</summary>
         public static string Texte(this PublicJour p) => p == PublicJour.Ferme ? "Fermé" : p.ToString();
 

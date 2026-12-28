@@ -1,76 +1,43 @@
-@model List<Abonnement>
+@model AbonnementsIndexViewModel
 @{
     ViewData["Title"] = "Abonnements";
-    var filtre = ViewData["Filtre"] as string ?? "";
-    var jour = HeureMaroc.Aujourdhui;
-    var filtres = new Dictionary<string, string>
-    {
-        [""] = "Tous",
-        ["actifs"] = "Actifs",
-        ["proches"] = $"Expirent dans {ViewData["Jours"]} jours",
-        ["attente"] = "En attente",
-        ["suspendus"] = "Suspendus",
-        ["expires"] = "Expirés"
-    };
+    var total = Model.Suite.Total;
 }
-
-<div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
-    <h2 class="mb-0">Abonnements</h2>
-    <a asp-action="Create" class="btn btn-primary">+ Nouvel abonnement</a>
-</div>
-
-<div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
-    <ul class="nav nav-pills">
-        @foreach (var f in filtres)
-        {
-            <li class="nav-item">
-                <a class="nav-link py-1 @(f.Key == filtre ? "active" : "")" asp-action="Index"
-                   asp-route-filtre="@f.Key" asp-route-recherche="@ViewData["Recherche"]">@f.Value</a>
-            </li>
-        }
-    </ul>
-    <form asp-action="Index" method="get" class="d-flex">
-        <input type="hidden" name="filtre" value="@filtre" />
-        <input name="recherche" value="@ViewData["Recherche"]" class="form-control me-2"
-               placeholder="Nom ou téléphone" aria-label="Nom ou téléphone" />
-        <button class="btn btn-outline-primary">Rechercher</button>
-    </form>
-</div>
-
-@if (Model.Count == 0)
+<header class="barre-titre"><h1>Abonnements</h1><button class="bouton bouton-plein" type="button" data-fenetre="@Url.Action("Create")">Nouvel abonnement</button></header>
+<form class="filtres" method="get" data-filtres>
+  <div class="champ grand"><label for="f-q">Nom de l’adhérent</label><input id="f-q" asp-for="Q" type="search" autocomplete="off"></div>
+  <div class="champ"><label for="f-statut">Statut</label><select id="f-statut" asp-for="Statut"><option value="">Tous</option><option value="actif">Actif</option><option value="bientot">Expire dans @Model.JoursProcheExpiration jours</option><option value="expire">Expiré</option><option value="attente">En attente de paiement</option><option value="suspendu">Suspendu</option></select></div>
+  <div class="champ"><label for="f-type">Durée</label><select id="f-type" asp-for="Type" asp-items="@(new SelectList(Model.Types, "Id", "Libelle"))"><option value="">Toutes</option></select></div>
+</form>
+<p class="compte" role="status" data-zone="compte">@total @(total > 1 ? "abonnements" : "abonnement")</p>
+<div data-liste data-zone="liste">
+@if (total == 0)
 {
-    <p>Aucun abonnement trouvé.</p>
+  <p class="vide">Aucun abonnement ne correspond aux filtres.</p>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-striped">
-            <thead>
-                <tr><th>Adhérent</th><th>Type</th><th>Début</th><th>Fin</th><th>Prix</th><th>Statut</th><th>Actions</th></tr>
-            </thead>
-            <tbody>
-                @foreach (var a in Model)
-                {
-                    <tr>
-                        <td><a asp-controller="Adherents" asp-action="Details" asp-route-id="@a.AdherentId">@a.Adherent!.Prenom @a.Adherent.Nom</a></td>
-                        <td>@a.TypeAbonnement!.Libelle</td>
-                        <td>@a.DateDebut.ToString("dd/MM/yyyy")</td>
-                        <td>@a.DateFin.ToString("dd/MM/yyyy")</td>
-                        <td>@a.Prix.ToString("N2") DH</td>
-                        <td>
-                            <partial name="_BadgeAbonnement" model="a" />
-                            @if (a.EstImpayeAu(jour))
-                            {
-                                <span class="badge bg-danger">Impayé</span>
-                            }
-                        </td>
-                        <td class="text-nowrap">
-                            <a asp-controller="Paiements" asp-action="Create" asp-route-abonnementId="@a.Id" class="btn btn-sm btn-success">Payer</a>
-                            <a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-warning">Modifier</a>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+  <table class="tableau dense">
+    <thead><tr><th scope="col" class="principal">Adhérent</th><th scope="col">Formule</th><th scope="col" class="nombre">Période</th><th scope="col" class="nombre droite">Prix</th><th scope="col">Statut</th><th scope="col" class="boutons-ligne"><span class="cache">Actions</span></th></tr></thead>
+    <tbody>
+    @foreach (var ab in Model.Lignes)
+    {
+      var statut = ab.StatutAu(Model.Jour);
+      <tr>
+        <td data-l="Adhérent" class="principal"><a asp-controller="Adherents" asp-action="Details" asp-route-id="@ab.AdherentId">@ab.Adherent!.Prenom @ab.Adherent.Nom</a></td>
+        <td data-l="Formule">@ab.TypeAbonnement!.Libelle, @ab.Formule.Texte().ToLower()</td>
+        <td data-l="Période" class="nombre">@Affichage.Date(ab.DateDebut) au @Affichage.Date(ab.DateFin)</td>
+        <td data-l="Prix" class="nombre droite">@Affichage.Dh(ab.Prix)</td>
+        <td data-l="Statut"><partial name="_BadgeSituation" model="statut.VersSituation()" /></td>
+        <td data-l="" class="boutons-ligne">@if (statut == StatutAbonnement.EnAttentePaiement){<button type="button" data-fenetre="@Url.Action("Create", "Paiements", new { adherentId = ab.AdherentId, objet = ab.Id })">Encaisser</button>}@if (statut == StatutAbonnement.EnAttentePaiement && ab.ResteAPayer() == ab.Prix){<button type="button" data-fenetre="@Url.Action("Edit", new { id = ab.Id })">Modifier</button>}@if (statut != StatutAbonnement.Expire){<partial name="_BoutonSuspendre" model="ab" />}</td>
+      </tr>
+    }
+    </tbody>
+  </table>
+  <partial name="_Suite" model="Model.Suite" />
+}
+</div>
+
+@section Scripts {
+  <script src="~/js/formulaires.js" asp-append-version="true"></script>
 }

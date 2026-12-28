@@ -1,26 +1,28 @@
 using ElmaryghyHiba_MVC.Entities;
+using ElmaryghyHiba_MVC.Models;
 using ElmaryghyHiba_MVC.ViewModels;
 
 namespace ElmaryghyHiba_MVC.Services
 {
     public interface IAdherentService
     {
-        Task<List<Adherent>> RechercherAsync(string? recherche);
+        /// <summary>EG06 : recherche par nom ou téléphone, avec filtres.</summary>
+        Task<AdherentsIndexViewModel> ListerAsync(string? q, Situation? statut, Genre? genre, int? nombre);
+
+        /// <summary>Adhérents actifs, par ordre alphabétique, pour les menus déroulants.</summary>
+        Task<List<Adherent>> ListerActifsAsync();
         Task<Adherent?> TrouverAsync(int id);
 
-        /// <summary>Fiche complète : abonnements, paiements, derniers accès et QR Codes.</summary>
-        Task<Adherent?> TrouverFicheAsync(int id);
+        /// <summary>Fiche complète : abonnement, paiements, contrôles et QR Code. Null si elle n'existe pas.</summary>
+        Task<FicheAdherentViewModel?> LireFicheAsync(int id, int? nombrePaiements = null, int? nombreAcces = null, int pas = 8);
 
-        /// <summary>Fiche complète liée à un compte de connexion (Espace Client).</summary>
-        Task<Adherent?> TrouverParUtilisateurAsync(string utilisateurId);
+        /// <summary>Numéro de la fiche liée à un compte de connexion, ou null si elle est désactivée.</summary>
+        Task<int?> TrouverIdParUtilisateurAsync(string utilisateurId);
 
-        /// <summary>RG02 : vérifie si le téléphone appartient déjà à un autre adhérent.</summary>
-        Task<bool> TelephoneExisteAsync(string telephone, int? saufId = null);
-
-        Task<Adherent> CreerAsync(AdherentCreateViewModel model);
-        Task<bool> ModifierAsync(AdherentEditViewModel model);
+        /// <summary>EG03 et EG04 : ajoute (Id = 0) ou modifie.</summary>
+        Task<ResultatOperation> EnregistrerAsync(AdherentViewModel model);
 
         /// <summary>RG14 : désactive ou réactive, ne supprime jamais.</summary>
-        Task<Adherent?> ChangerStatutAsync(int id);
+        Task<ResultatOperation> ChangerStatutAsync(int id);
     }
 }

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@ViewData["Title"] | ZONE 7</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#111111">
+  <link rel="icon" href="~/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="~/css/base.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/css/app.css" asp-append-version="true">
+</head>
+<body class="espace-adherent">
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<partial name="_MenuAdherent" />
+<main id="contenu" class="contenu">
+@RenderBody()
+</main>
+
+@* Utilisé par le bouton « Se déconnecter ». js/app.js y prend aussi le jeton anti-CSRF. *@
+<form id="sortie" asp-controller="Account" asp-action="Deconnexion" method="post" hidden></form>
+<div class="messages" role="status">
+@if (TempData["Message"] is string message)
+{
+  <p>@message</p>
+}
+</div>
+<script src="~/js/app.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

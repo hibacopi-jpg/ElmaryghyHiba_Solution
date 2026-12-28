@@ -8,58 +8,37 @@ namespace ElmaryghyHiba_MVC.Controllers
 {
     // EG08 : créer et gérer les abonnements - EG11 : actifs, expirés, proches de l'expiration
     [Authorize(Roles = Roles.Gerant)]
-    public class AbonnementsController : Controller
+    public class AbonnementsController : GerantController
     {
         private readonly IAbonnementService _abonnements;
-        private readonly IAdherentService _adherents;
-        private readonly ICatalogueService _catalogue;
 
-        public AbonnementsController(IAbonnementService abonnements, IAdherentService adherents, ICatalogueService catalogue)
+        public AbonnementsController(IAbonnementService abonnements)
         {
             _abonnements = abonnements;
-            _adherents = adherents;
-            _catalogue = catalogue;
         }
 
-        public async Task<IActionResult> Index(string? filtre, string? recherche)
-        {
-            ViewData["Filtre"] = filtre;
-            ViewData["Recherche"] = recherche;
-            ViewData["Jours"] = _abonnements.JoursProcheExpiration;
-            return View(await _abonnements.ListerAsync(filtre, recherche));
-        }
+        public async Task<IActionResult> Index(string? q, string? statut, int? type, int? nombre) =>
+            View(await _abonnements.ListerAsync(q, statut, type, nombre));
 
         [HttpGet]
-        public async Task<IActionResult> Create(int? adherentId)
+        public async Task<IActionResult> Create(int? adherentId) => Formulaire(await _abonnements.PreparerAsync(adherentId, null));
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id) => Formulaire(await _abonnements.PreparerAsync(null, id));
+
+        /// <summary>Appelé par js/formulaires.js à chaque changement : date de fin et prix (RG03).</summary>
+        [HttpGet]
+        public async Task<IActionResult> Calculer(int? adherentId, int typeId, Formule formule, DateTime? debut)
         {
-            return await AfficherFormulaireAsync(new AbonnementViewModel
+            var calcul = await _abonnements.CalculerAsync(adherentId, typeId, formule, debut);
+            return Json(new
             {
-                AdherentId = adherentId,
-                DateDebut = HeureMaroc.Aujourdhui
+                debut = calcul.Debut == null ? "" : Affichage.DateChamp(calcul.Debut.Value),
+                fin = calcul.Fin == null ? "Choisissez une date de début" : Affichage.Date(calcul.Fin.Value),
+                prix = Affichage.Dh(calcul.Prix)
             });
         }
 
-        [HttpGet]
-        public async Task<IActionResult> Edit(int id)
-        {
-            var abonnement = await _abonnements.TrouverAsync(id);
-            if (abonnement == null)
-            {
-                return NotFound();
-            }
-
-            return await AfficherFormulaireAsync(new AbonnementViewModel
-            {
-                Id = abonnement.Id,
-                AdherentId = abonnement.AdherentId,
-                TypeAbonnementId = abonnement.TypeAbonnementId,
-                DateDebut = abonnement.DateDebut,
-                DateFin = abonnement.DateFin,
-                Prix = abonnement.Prix
-            });
-        }
-
-        // Même action pour la création (Id = 0) et la modification
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Enregistrer(AbonnementViewModel model)
@@ -69,36 +48,20 @@ namespace ElmaryghyHiba_MVC.Controllers
                 var resultat = await _abonnements.EnregistrerAsync(model);
                 if (resultat.Succes)
                 {
-                    TempData["Message"] = resultat.Message;
-                    return RedirectToAction("Details", "Adherents", new { id = model.AdherentId });
+                    return Terminer(resultat, Url.Action("Details", "Adherents", new { id = model.AdherentId })!);
                 }
-                ModelState.AddModelError(string.Empty, resultat.Message);
+                AjouterErreur(resultat);
             }
-            return await AfficherFormulaireAsync(model);
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Suspendre(int id, int adherentId) =>
-            RetourFiche(await _abonnements.SuspendreAsync(id), adherentId);
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Reactiver(int id, int adherentId) =>
-            RetourFiche(await _abonnements.ReactiverAsync(id), adherentId);
-
-        private IActionResult RetourFiche(ResultatOperation resultat, int adherentId)
-        {
-            TempData[resultat.Succes ? "Message" : "Erreur"] = resultat.Message;
-            return RedirectToAction("Details", "Adherents", new { id = adherentId });
-        }
-
-        private async Task<IActionResult> AfficherFormulaireAsync(AbonnementViewModel model)
-        {
-            model.Adherents = (await _adherents.RechercherAsync(null))
-                .Where(a => a.EstActif || a.Id == model.AdherentId).ToList();
-            model.Types = await _catalogue.ListerTypesAsync();
+            await _abonnements.CompleterAsync(model);
             return View("Formulaire", model);
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Suspendre(int id) =>
+            Terminer(await _abonnements.ChangerSuspensionAsync(id), Url.Action(nameof(Index))!);
+
+        private IActionResult Formulaire(AbonnementViewModel? model) =>
+            model == null ? NotFound() : View("Formulaire", model);
     }
 }

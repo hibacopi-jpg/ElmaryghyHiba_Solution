@@ -39,7 +39,7 @@ namespace ElmaryghyHiba_MVC.Services
         public string GenererImage(string contenu)
         {
             using var donnees = QRCodeGenerator.GenerateQrCode(contenu, QRCodeGenerator.ECCLevel.M);
-            var png = new PngByteQRCode(donnees).GetGraphic(10);
+            var png = new PngByteQRCode(donnees).GetGraphic(12, [0x11, 0x11, 0x11], [0xFF, 0xFF, 0xFF]);
             return "data:image/png;base64," + Convert.ToBase64String(png);
         }
 
@@ -65,7 +65,7 @@ namespace ElmaryghyHiba_MVC.Services
             await _context.SaveChangesAsync();
         }
 
-        public async Task<string?> LireJetonPersonnelAsync(int adherentId)
+        public async Task<string?> LireCodePersonnelAsync(int adherentId)
         {
             var qr = await _context.QrCodes.AsNoTracking()
                 .Where(q => q.AdherentId == adherentId && !q.EstRevoque)

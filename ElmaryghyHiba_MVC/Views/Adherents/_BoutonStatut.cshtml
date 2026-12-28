@@ -1,0 +1,9 @@
+@model Adherent
+@{
+    var url = Url.Action("ChangerStatut", new { id = Model.Id });
+    var classe = ViewData["Classe"] as string;
+}
+@if (Model.EstActif)
+{<button type="button" class="@classe" data-poster="@url" data-titre="Désactiver @Model.Prenom @Model.Nom" data-texte="Son QR Code sera refusé à l’entrée. Son historique est gardé et vous pourrez réactiver le compte." data-valider="Désactiver">Désactiver</button>}
+else
+{<button type="button" class="@classe" data-poster="@url">Réactiver</button>}

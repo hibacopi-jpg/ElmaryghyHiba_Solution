@@ -1,89 +1,66 @@
 @model DashboardViewModel
 @{
     ViewData["Title"] = "Tableau de bord";
-    var graphiques = new[]
-    {
-        (Id: "revenus", Titre: "Revenus par mois (DH)", Points: Model.RevenusParMois, Format: "N2"),
-        (Id: "adherents", Titre: "Nombre d'adhérents inscrits", Points: Model.AdherentsParMois, Format: "N0"),
-        (Id: "statuts", Titre: "Abonnements par statut", Points: Model.AbonnementsParStatut, Format: "N0")
-    };
 }
-
-<div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
-    <h2 class="mb-0">Tableau de bord</h2>
-    <a asp-controller="Acces" asp-action="Scanner" class="btn btn-primary">Scanner un QR Code</a>
-</div>
-
-<div class="row row-cols-2 row-cols-lg-3 g-3 mb-4">
-    <div class="col">
-        <a class="indicateur" asp-controller="Adherents" asp-action="Index">
-            <div class="card"><div class="card-body"><div>Adhérents</div><div class="valeur">@Model.TotalAdherents</div></div></div>
-        </a>
-    </div>
-    <div class="col">
-        <a class="indicateur" asp-controller="Adherents" asp-action="Index">
-            <div class="card"><div class="card-body"><div>Adhérents actifs</div><div class="valeur text-success">@Model.AdherentsActifs</div></div></div>
-        </a>
-    </div>
-    <div class="col">
-        <a class="indicateur" asp-controller="Paiements" asp-action="Index">
-            <div class="card"><div class="card-body"><div>Revenus du mois</div><div class="valeur">@Model.RevenusDuMois.ToString("N2") DH</div></div></div>
-        </a>
-    </div>
-    <div class="col">
-        <a class="indicateur" asp-controller="Abonnements" asp-action="Index" asp-route-filtre="expires">
-            <div class="card"><div class="card-body"><div>Abonnements expirés</div><div class="valeur text-danger">@Model.AbonnementsExpires</div></div></div>
-        </a>
-    </div>
-    <div class="col">
-        <a class="indicateur" asp-controller="Abonnements" asp-action="Index" asp-route-filtre="proches">
-            <div class="card"><div class="card-body"><div>Expirent dans @Model.JoursProcheExpiration jours</div><div class="valeur">@Model.AbonnementsProches</div></div></div>
-        </a>
-    </div>
-    <div class="col">
-        <a class="indicateur" asp-controller="Paiements" asp-action="Impayes">
-            <div class="card"><div class="card-body"><div>Paiements en attente</div><div class="valeur text-danger">@Model.PaiementsEnAttente</div></div></div>
-        </a>
-    </div>
-</div>
-
-<div class="row g-3 mb-4">
-    @foreach (var g in graphiques)
+@functions {
+    // 2.5 → « 2,5 »
+    private static string Valeur(PointGraphique p) => p.Valeur.ToString("0.#").Replace('.', ',');
+}
+@{
+    void Chiffres(List<PointGraphique> points, string unite)
     {
-        <div class="col-lg-4">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title">@g.Titre</h5>
-                    <div class="graphique">
-                        <canvas id="graphique-@g.Id" role="img" aria-label="@g.Titre"
-                                data-points="@System.Text.Json.JsonSerializer.Serialize(g.Points)"></canvas>
-                    </div>
-                    <details class="mt-2 small">
-                        <summary>Voir les chiffres</summary>
-                        <table class="table table-sm mb-0">
-                            @foreach (var p in g.Points)
-                            {
-                                <tr><td>@p.Libelle</td><td class="text-end">@p.Valeur.ToString(g.Format)</td></tr>
-                            }
-                        </table>
-                    </details>
-                </div>
-            </div>
-        </div>
+      <details class="donnees"><summary>Voir les chiffres</summary><div><table class="tableau"><tbody>
+        @foreach (var p in points)
+        {
+          <tr><th scope="row">@p.Nom</th><td>@Valeur(p)@unite</td></tr>
+        }
+      </tbody></table></div></details>
     }
+}
+<header class="barre-titre"><h1>Tableau de bord</h1><p class="date-jour">@Affichage.DateLongue(Model.Jour)</p></header>
+<section class="chiffres" aria-label="Chiffres du jour">
+  <a asp-controller="Paiements" asp-action="Index" class="fort"><span>Revenus du mois</span><strong class="condense">@Affichage.Dh(Model.RevenusDuMois)</strong></a>
+  <a asp-controller="Acces" asp-action="Index" class="fort"><span>Entrées du jour</span><strong class="condense">@Model.EntreesDuJour</strong></a>
+  <a asp-controller="Adherents" asp-action="Index"><span>Adhérents</span><strong class="condense">@Model.TotalAdherents</strong></a>
+  <a asp-controller="Adherents" asp-action="Index" asp-route-statut="actif"><span>Actifs</span><strong class="condense">@Model.Actifs</strong></a>
+  <a asp-controller="Adherents" asp-action="Index" asp-route-statut="expire"><span>Expirés</span><strong class="condense">@Model.Expires</strong></a>
+  <a asp-controller="Abonnements" asp-action="Index" asp-route-statut="bientot"><span>Expirent dans @Model.JoursProcheExpiration jours</span><strong class="condense">@Model.ExpirentBientot</strong></a>
+  <a asp-controller="Paiements" asp-action="Index" asp-fragment="impayes"><span>Paiements en attente</span><strong class="condense">@Model.NombreImpayes <small>@Affichage.Dh(Model.TotalImpayes)</small></strong></a>
+</section>
+<div class="grille-tableau">
+  <section class="bloc large"><h2>Revenus des 6 derniers mois</h2><div class="graphique"><canvas id="g-revenus"></canvas></div>@{ Chiffres(Model.RevenusParMois, " DH"); }</section>
+  <section class="bloc"><h2>Statut des adhérents</h2><div class="graphique"><canvas id="g-statuts"></canvas></div>@{ Chiffres(Model.AdherentsParStatut, ""); }</section>
+  <section class="bloc"><h2>Entrées moyennes par jour</h2><p class="aide">Sur les 8 dernières semaines</p><p class="legende-graphique"><span class="carre jaune"></span>Journées femmes <span class="carre"></span>Journées hommes</p><div class="graphique"><canvas id="g-jours"></canvas></div>@{ Chiffres(Model.EntreesParJour, " entrées"); }</section>
+  <section class="bloc large">
+    <h2>Derniers contrôles à l’entrée</h2>
+    <div data-entrees>
+      @if (Model.DerniersControles.Count == 0)
+      {
+        <p class="vide">Aucun contrôle pour l'instant.</p>
+      }
+      else
+      {
+        <table class="tableau">
+          <thead><tr><th scope="col">Date</th><th scope="col">Adhérent</th><th scope="col">Résultat</th></tr></thead>
+          <tbody>
+          @foreach (var x in Model.DerniersControles)
+          {
+            <tr>
+              <td data-l="Date">@Affichage.Moment(HeureMaroc.DepuisUtc(x.DateHeure))@if (x.EstSimulation){<text> </text><span class="note">Simulation</span>}</td>
+              <td data-l="Adhérent">@if (x.Adherent == null){<text>Inconnu</text>}else{<a asp-controller="Adherents" asp-action="Details" asp-route-id="@x.AdherentId">@x.Adherent.Prenom @x.Adherent.Nom</a>}</td>
+              <td data-l="Résultat"><partial name="_BadgeAcces" model="x" /> @x.Motif</td>
+            </tr>
+          }
+          </tbody>
+        </table>
+      }
+    </div>
+    <p><a asp-controller="Acces" asp-action="Index">Voir tout l’historique</a></p>
+  </section>
 </div>
-
-<h4>Dernières entrées</h4>
-@if (Model.DernieresEntrees.Count == 0)
-{
-    <p>Aucun contrôle d'accès pour le moment.</p>
-}
-else
-{
-    <partial name="_TableauAcces" model="Model.DernieresEntrees" />
-}
 
 @section Scripts {
-    <script src="~/lib/chart.js/chart.umd.js"></script>
-    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+  <script type="application/json" id="donnees-graphiques">@Json.Serialize(new { revenus = Model.RevenusParMois, statuts = Model.AdherentsParStatut, jours = Model.EntreesParJour })</script>
+  <script src="~/lib/chart.js/chart.umd.js" asp-append-version="true"></script>
+  <script src="~/js/tableau-de-bord.js" asp-append-version="true"></script>
 }

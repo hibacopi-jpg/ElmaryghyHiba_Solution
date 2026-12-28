@@ -1,0 +1,5 @@
+@model Paiement
+@if (Model.Statut == StatutPaiement.Annule)
+{<span class="note">Annulé : @(string.IsNullOrEmpty(Model.MotifAnnulation) ? "sans raison notée" : Model.MotifAnnulation)</span>}
+else
+{<button type="button" data-fenetre="@Url.Action("Annuler", "Paiements", new { id = Model.Id })">Annuler</button>}

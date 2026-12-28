@@ -1,0 +1,5 @@
+@model SuiteViewModel
+@if (Model.Total > Model.Affiches)
+{
+  <button class="bouton bouton-filet suite" type="button" data-suite="@Model.Prochain" data-parametre="@Model.Parametre">Afficher plus (@(Model.Total - Model.Affiches) restants)</button>
+}

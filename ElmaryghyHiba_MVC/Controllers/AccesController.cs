@@ -5,11 +5,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ElmaryghyHiba_MVC.Controllers
 {
-    // EG14 : scan - EG15 : contrôle manuel - EG16 : historique des entrées
+    // EG15 : contrôle manuel - EG16 : historique des accès
     [Authorize(Roles = Roles.Gerant)]
-    public class AccesController : Controller
+    public class AccesController : GerantController
     {
-        private const int MaximumLignes = 300;
         private readonly IAccesService _acces;
 
         public AccesController(IAccesService acces)
@@ -17,46 +16,20 @@ namespace ElmaryghyHiba_MVC.Controllers
             _acces = acces;
         }
 
-        public async Task<IActionResult> Index(DateTime? du, DateTime? au, string? recherche)
-        {
-            ViewData["Du"] = du?.ToString("yyyy-MM-dd");
-            ViewData["Au"] = au?.ToString("yyyy-MM-dd");
-            ViewData["Recherche"] = recherche;
-            ViewData["Maximum"] = MaximumLignes;
-            return View(await _acces.ListerAsync(du, au, recherche, MaximumLignes));
-        }
-
-        [HttpGet]
-        public IActionResult Scanner() => View();
-
-        // Reçoit le jeton lu par la caméra ou saisi à la main
+        /// <summary>Même contrôle que le scan, lancé depuis la fiche d'une personne sans téléphone.</summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Scanner(string? jeton)
+        public async Task<IActionResult> Manuel(int id)
         {
-            if (string.IsNullOrWhiteSpace(jeton))
+            var resultat = await _acces.ControlerAdherentAsync(id, TypesControle.Manuel);
+            if (resultat == null)
             {
-                TempData["Erreur"] = "Scannez un QR Code ou saisissez le jeton.";
-                return RedirectToAction(nameof(Scanner));
+                return NotFound();
             }
-
-            var acces = await _acces.ControlerParQrAsync(jeton);
-            return RedirectToAction(nameof(Resultat), new { id = acces.Id });
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ControleManuel(int adherentId)
-        {
-            var acces = await _acces.ControlerManuellementAsync(adherentId);
-            return acces == null ? NotFound() : RedirectToAction(nameof(Resultat), new { id = acces.Id });
-        }
-
-        // Page séparée : actualiser le résultat n'enregistre pas une deuxième entrée
-        public async Task<IActionResult> Resultat(int id)
-        {
-            var acces = await _acces.TrouverAsync(id);
-            return acces == null ? NotFound() : View(acces);
+            return Request.EstAjax()
+                ? Json(new { verdict = resultat })
+                : Ouvrir(ResultatOperation.Ok(resultat.Autorise ? "Accès autorisé." : $"Accès refusé : {resultat.Motif}."),
+                    Url.Action("Details", "Adherents", new { id })!);
         }
     }
 }

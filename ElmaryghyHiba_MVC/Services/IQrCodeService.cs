@@ -21,7 +21,7 @@ namespace ElmaryghyHiba_MVC.Services
         Task CreerQrPersonnelAsync(int adherentId);
         Task RevoquerAsync(int adherentId);
 
-        /// <summary>Jeton du QR valide de l'adhérent, ou null s'il n'en a pas.</summary>
-        Task<string?> LireJetonPersonnelAsync(int adherentId);
+        /// <summary>Code du QR valide de l'adhérent, ou null s'il n'en a pas.</summary>
+        Task<string?> LireCodePersonnelAsync(int adherentId);
     }
 }

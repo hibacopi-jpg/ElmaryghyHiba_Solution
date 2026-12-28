@@ -1,155 +1,141 @@
-@model ElmaryghyHiba_MVC.Entities.Adherent
+@model FicheAdherentViewModel
 @{
-    ViewData["Title"] = $"{Model.Prenom} {Model.Nom}";
-    var qrValide = Model.QrCodes.Any(q => !q.EstRevoque);
+    ViewData["Title"] = Model.NomComplet;
+    ViewData["Classe"] = "bouton bouton-filet"; // pour les boutons partagés avec les listes
+    var a = Model.Adherent;
+    var ab = Model.Abonnement;
+    var statut = ab?.StatutAu(Model.Jour);
+    var reste = ab?.ResteAPayer() ?? 0;
 }
-
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h2 class="mb-0">
-        @Model.Prenom @Model.Nom
-        @if (Model.EstActif)
+<div data-zone="fiche">
+<p class="retour"><a asp-action="Index">Adhérents</a></p>
+<header class="barre-titre fiche-titre">
+  <span class="initiales condense" aria-hidden="true">@Affichage.Initiales(a.Prenom, a.Nom)</span>
+  <div><h1>@Model.NomComplet</h1><partial name="_BadgeSituation" model="Model.Situation" /></div>
+  <div class="actions">
+    <button class="bouton bouton-plein" type="button" data-poster="@Url.Action("Manuel", "Acces", new { id = a.Id })">Contrôle manuel</button>
+    <button class="bouton bouton-filet" type="button" data-fenetre="@Url.Action("Edit", new { id = a.Id })">Modifier</button>
+    <partial name="_BoutonStatut" model="a" />
+  </div>
+</header>
+@if (Model.TotalDu > 0 && a.EstActif)
+{
+  <div class="alerte"><p><strong>@Affichage.Dh(Model.TotalDu) à encaisser.</strong> @string.Join(" ; ", Model.Dus.Select(d => d.Libelle))</p><button class="bouton bouton-noir" type="button" data-fenetre="@Url.Action("Create", "Paiements", new { adherentId = a.Id })">Enregistrer un paiement</button></div>
+}
+<div class="fiche">
+  <div>
+    <section class="bloc"><h2>Informations</h2>
+      <dl class="lignes">
+        <div><dt>Téléphone</dt><dd><a href="tel:+@Affichage.TelephoneInternational(a.Telephone)">@Affichage.Telephone(a.Telephone)</a></dd></div>
+        <div><dt>Journées</dt><dd>@a.Genre.Journees()</dd></div>
+        <div><dt>Inscription</dt><dd>@Affichage.Date(HeureMaroc.DepuisUtc(a.DateInscription))</dd></div>
+        @if (a.UtilisateurId == null)
         {
-            <span class="badge bg-success fs-6">Actif</span>
+          <div><dt>Compte</dt><dd>Pas encore activé</dd></div>
         }
-        else
-        {
-            <span class="badge bg-secondary fs-6">Désactivé</span>
-        }
-    </h2>
-    <div class="d-flex flex-wrap gap-2">
-        <form asp-controller="Acces" asp-action="ControleManuel" asp-route-adherentId="@Model.Id" method="post">
-            <button class="btn btn-primary">Contrôle manuel</button>
-        </form>
-        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Modifier</a>
-        <a asp-action="Index" class="btn btn-outline-secondary">Retour à la liste</a>
-    </div>
-</div>
-
-<div class="card mb-4">
-    <div class="card-body">
-        <h5 class="card-title">Informations</h5>
-        <p class="mb-1"><strong>Téléphone :</strong> @Model.Telephone</p>
-        <p class="mb-1"><strong>E-mail :</strong> @(Model.Email ?? "-")</p>
-        <p class="mb-1"><strong>Inscription :</strong> @HeureMaroc.DepuisUtc(Model.DateInscription).ToString("dd/MM/yyyy")</p>
-        <p class="mb-1"><strong>Compte client :</strong> @(Model.UtilisateurId == null ? "pas encore activé" : "activé")</p>
-        <p class="mb-3">
-            <strong>QR Code personnel :</strong>
-            @(qrValide ? "valide" : Model.QrCodes.Count > 0 ? "révoqué" : "sera créé à l'activation du compte")
-        </p>
-        @if (qrValide)
-        {
-            <form asp-action="RevoquerQr" asp-route-id="@Model.Id" method="post" class="d-inline">
-                <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Révoquer ce QR Code ? Il sera refusé au prochain scan.');">Révoquer le QR</button>
-            </form>
-        }
-        @if (Model.UtilisateurId == null && Model.EstActif)
-        {
-            <a asp-action="QrActivation" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">QR d'activation du compte</a>
-        }
-        @if (Model.UtilisateurId != null)
-        {
-            <form asp-action="RegenererQr" asp-route-id="@Model.Id" method="post" class="d-inline">
-                <button class="btn btn-sm btn-outline-primary" onclick="return confirm('Créer un nouveau QR Code ? L\'ancien ne marchera plus.');">Régénérer le QR</button>
-            </form>
-        }
-    </div>
-</div>
-
-<div class="d-flex justify-content-between align-items-center mb-2">
-    <h4 class="mb-0">Abonnements</h4>
-    @if (Model.EstActif)
+      </dl>
+      @if (a.UtilisateurId == null && a.EstActif)
+      {
+        <div class="actions"><button class="bouton bouton-filet" type="button" data-poster="@Url.Action("GenererActivation", new { id = a.Id })">Créer le QR d'activation</button></div>
+      }
+    </section>
+    <section class="bloc"><h2>Abonnement</h2>
+      @if (ab == null)
+      {
+        <p>Aucun abonnement.</p>
+        <button class="bouton bouton-noir" type="button" data-fenetre="@Url.Action("Create", "Abonnements", new { adherentId = a.Id })" disabled="@(!a.EstActif)">Créer un abonnement</button>
+      }
+      else
+      {
+        <dl class="lignes">
+          <div><dt>Statut</dt><dd><partial name="_BadgeSituation" model="statut!.Value.VersSituation()" /></dd></div>
+          <div><dt>Formule</dt><dd>@ab.TypeAbonnement!.Libelle, @ab.Formule.Texte()</dd></div>
+          <div><dt>Période</dt><dd>@Affichage.Date(ab.DateDebut) au @Affichage.Date(ab.DateFin)@(ab.DateDebut > Model.Jour ? " (à venir)" : "")</dd></div>
+          <div><dt>Prix</dt><dd>@Affichage.Dh(ab.Prix)@(reste > 0 ? $", reste {Affichage.Dh(reste)}" : "")</dd></div>
+        </dl>
+        <div class="actions">
+          @if (a.EstActif)
+          {
+            <button class="bouton bouton-filet" type="button" data-fenetre="@Url.Action("Create", "Abonnements", new { adherentId = a.Id })">@(statut == StatutAbonnement.Expire ? "Renouveler" : "Ajouter une période")</button>
+          }
+          @if (statut != StatutAbonnement.Expire)
+          {
+            <partial name="_BoutonSuspendre" model="ab" />
+          }
+        </div>
+      }
+    </section>
+  </div>
+  <section class="bloc bloc-qr"><h2>QR Code personnel</h2>
+    @if (Model.Code == null)
     {
-        <a asp-controller="Abonnements" asp-action="Create" asp-route-adherentId="@Model.Id" class="btn btn-sm btn-primary">+ Nouvel abonnement</a>
+      <p class="vide">Aucun QR Code lisible sur cet ordinateur.</p>
+      <div class="actions"><button class="bouton bouton-noir" type="button" data-poster="@Url.Action("RegenererQr", new { id = a.Id })">Créer un QR Code</button></div>
     }
+    else
+    {
+      <div class="carte-membre"><img src="@Model.ImageQr" width="640" height="640" alt="QR Code de @Model.NomComplet"><strong>@Model.NomComplet</strong><code>@Model.Code</code><span class="carte-salle">ZONE 7, Aïn Chock</span></div>
+      <div class="actions">
+        <button class="bouton bouton-noir" type="button" data-imprimer>Imprimer</button>
+        <button class="bouton bouton-filet" type="button" data-poster="@Url.Action("RegenererQr", new { id = a.Id })" data-titre="Régénérer le QR Code" data-texte="L’ancien QR Code ne marchera plus. Il faudra donner le nouveau à l’adhérent." data-valider="Régénérer">Régénérer</button>
+      </div>
+    }
+  </section>
 </div>
-@if (Model.Abonnements.Count == 0)
-{
-    <p>Aucun abonnement.</p>
-}
-else
-{
-    <div class="table-responsive mb-4">
-        <table class="table table-striped">
-            <thead><tr><th>Type</th><th>Début</th><th>Fin</th><th>Prix</th><th>Statut</th><th>Actions</th></tr></thead>
-            <tbody>
-                @foreach (var a in Model.Abonnements.OrderByDescending(a => a.DateDebut))
-                {
-                    var statut = a.StatutAu(HeureMaroc.Aujourdhui);
-                    <tr>
-                        <td>@a.TypeAbonnement!.Libelle</td>
-                        <td>@a.DateDebut.ToString("dd/MM/yyyy")</td>
-                        <td>@a.DateFin.ToString("dd/MM/yyyy")</td>
-                        <td>@a.Prix.ToString("N2") DH</td>
-                        <td>
-                            <partial name="_BadgeAbonnement" model="a" />
-                            @if (a.EstImpayeAu(HeureMaroc.Aujourdhui))
-                            {
-                                <span class="badge bg-danger">Impayé</span>
-                            }
-                        </td>
-                        <td class="text-nowrap">
-                            <a asp-controller="Paiements" asp-action="Create" asp-route-abonnementId="@a.Id" class="btn btn-sm btn-success">Payer</a>
-                            <a asp-controller="Abonnements" asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-warning">Modifier</a>
-                            @if (statut == StatutAbonnement.Suspendu)
-                            {
-                                <form asp-controller="Abonnements" asp-action="Reactiver" asp-route-id="@a.Id" asp-route-adherentId="@Model.Id" method="post" class="d-inline">
-                                    <button class="btn btn-sm btn-outline-success">Lever la suspension</button>
-                                </form>
-                            }
-                            else if (statut != StatutAbonnement.Expire)
-                            {
-                                <form asp-controller="Abonnements" asp-action="Suspendre" asp-route-id="@a.Id" asp-route-adherentId="@Model.Id" method="post" class="d-inline">
-                                    <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Suspendre cet abonnement ?');">Suspendre</button>
-                                </form>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-}
+<section class="bloc"><h2>Paiements</h2>
+  <div data-paiements>
+  @if (Model.Paiements.Count == 0)
+  {
+    <p class="vide">Aucun paiement.</p>
+  }
+  else
+  {
+    <table class="tableau dense">
+      <thead><tr><th scope="col" class="nombre">Date</th><th scope="col">Payé pour</th><th scope="col">Mode</th><th scope="col" class="nombre droite">Montant</th><th scope="col" class="boutons-ligne"><span class="cache">Actions</span></th></tr></thead>
+      <tbody>
+      @foreach (var p in Model.Paiements)
+      {
+        <tr class="@(p.Statut == StatutPaiement.Annule ? "inactif" : "")">
+          <td data-l="Date" class="nombre">@Affichage.Date(HeureMaroc.DepuisUtc(p.DatePaiement))</td>
+          <td data-l="Payé pour">@Affichage.PayePour(p.Abonnement)</td>
+          <td data-l="Mode">@p.ModePaiement.Texte()</td>
+          <td data-l="Montant" class="nombre droite">@Affichage.Dh(p.Montant)</td>
+          <td data-l="" class="boutons-ligne"><partial name="_AnnulerPaiement" model="p" /></td>
+        </tr>
+      }
+      </tbody>
+    </table>
+    <partial name="_Suite" model="Model.SuitePaiements" />
+  }
+  </div>
+</section>
+<section class="bloc"><h2>Accès</h2>
+  <div data-acces>
+  @if (Model.Acces.Count == 0)
+  {
+    <p class="vide">Aucun passage à l'entrée.</p>
+  }
+  else
+  {
+    <table class="tableau">
+      <thead><tr><th scope="col" class="nombre">Date</th><th scope="col">Résultat</th><th scope="col">Motif</th></tr></thead>
+      <tbody>
+      @foreach (var x in Model.Acces)
+      {
+        <tr>
+          <td data-l="Date" class="nombre">@Affichage.Moment(HeureMaroc.DepuisUtc(x.DateHeure))</td>
+          <td data-l="Résultat"><partial name="_BadgeAcces" model="x" /></td>
+          <td data-l="Motif">@x.Motif@if (x.EstSimulation){<text> </text><span class="note">Simulation</span>}</td>
+        </tr>
+      }
+      </tbody>
+    </table>
+    <partial name="_Suite" model="Model.SuiteAcces" />
+  }
+  </div>
+</section>
+</div>
 
-<h4>Paiements</h4>
-@if (Model.Paiements.Count == 0)
-{
-    <p>Aucun paiement.</p>
-}
-else
-{
-    <div class="table-responsive mb-4">
-        <table class="table table-striped">
-            <thead><tr><th>Date</th><th>Période payée</th><th>Montant</th><th>Mode</th><th>Statut</th><th></th></tr></thead>
-            <tbody>
-                @foreach (var p in Model.Paiements.OrderByDescending(p => p.DatePaiement))
-                {
-                    <tr>
-                        <td>@HeureMaroc.DepuisUtc(p.DatePaiement).ToString("dd/MM/yyyy")</td>
-                        <td>@p.PeriodeDebut?.ToString("dd/MM/yyyy") - @p.PeriodeFin?.ToString("dd/MM/yyyy")</td>
-                        <td>@p.Montant.ToString("N2") DH</td>
-                        <td>@p.ModePaiement.Texte()</td>
-                        <td><span class="badge @(p.Statut == StatutPaiement.Valide ? "bg-success" : "bg-secondary")">@p.Statut.Texte()</span></td>
-                        <td>
-                            @if (p.Statut == StatutPaiement.Valide)
-                            {
-                                <form asp-controller="Paiements" asp-action="Annuler" asp-route-id="@p.Id" asp-route-adherentId="@Model.Id" method="post">
-                                    <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Annuler ce paiement ?');">Annuler</button>
-                                </form>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-}
-
-<h4>Derniers accès</h4>
-@if (Model.HistoriqueAcces.Count == 0)
-{
-    <p>Aucun accès.</p>
-}
-else
-{
-    <partial name="_TableauAcces" model="Model.HistoriqueAcces.OrderByDescending(h => h.DateHeure)" />
+@section Scripts {
+  <script src="~/js/formulaires.js" asp-append-version="true"></script>
 }

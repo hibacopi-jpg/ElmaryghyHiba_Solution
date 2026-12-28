@@ -1,81 +1,39 @@
-@model IEnumerable<ElmaryghyHiba_MVC.Entities.Adherent>
-
+@model AdherentsIndexViewModel
 @{
     ViewData["Title"] = "Adhérents";
+    var total = Model.Suite.Total;
 }
-
-<h2>Liste des adhérents</h2>
-
-<div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
-    <a asp-action="Create" class="btn btn-primary">+ Ajouter un adhérent</a>
-
-    <form asp-action="Index" method="get" class="d-flex">
-        <input name="recherche" value="@ViewData["Recherche"]" class="form-control me-2"
-               placeholder="Nom ou téléphone" />
-        <button type="submit" class="btn btn-outline-primary">Rechercher</button>
-        <a asp-action="Index" class="btn btn-outline-secondary ms-2">Tout</a>
-    </form>
-</div>
-
-@if (!Model.Any())
+<header class="barre-titre"><h1>Adhérents</h1><button class="bouton bouton-plein" type="button" data-fenetre="@Url.Action("Create")">Ajouter un adhérent</button></header>
+<form class="filtres" role="search" method="get" data-filtres>
+  <div class="champ grand"><label for="f-q">Nom ou téléphone</label><input id="f-q" asp-for="Q" type="search" autocomplete="off"></div>
+  <div class="champ"><label for="f-statut">Statut</label><select id="f-statut" asp-for="Statut"><option value="">Tous</option><option value="Actif">Actif</option><option value="Expire">Expiré</option><option value="Attente">En attente de paiement</option><option value="Suspendu">Suspendu</option><option value="Aucun">Aucun abonnement</option><option value="Desactive">Désactivé</option></select></div>
+  <div class="champ"><label for="f-genre">Femmes / hommes</label><select id="f-genre" asp-for="Genre"><option value="">Tous</option><option value="Femme">Femmes</option><option value="Homme">Hommes</option></select></div>
+</form>
+<p class="compte" role="status" data-zone="compte">@total @(total > 1 ? "adhérents" : "adhérent")</p>
+<div data-liste data-zone="liste">
+@if (total == 0)
 {
-    <p>Aucun adhérent trouvé.</p>
+  <p class="vide">Aucun adhérent ne correspond. Changez la recherche ou les filtres.</p>
 }
 else
 {
-    <div class="table-responsive">
-    <table class="table table-striped align-middle">
-        <thead>
-            <tr>
-                <th>Nom</th>
-                <th>Prénom</th>
-                <th>Téléphone</th>
-                <th>E-mail</th>
-                <th>Date d'inscription</th>
-                <th>Statut</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var a in Model)
-            {
-                <tr>
-                    <td>@a.Nom</td>
-                    <td>@a.Prenom</td>
-                    <td>@a.Telephone</td>
-                    <td>@(a.Email ?? "-")</td>
-                    <td>@HeureMaroc.DepuisUtc(a.DateInscription).ToString("dd/MM/yyyy")</td>
-                    <td>
-                        @if (a.EstActif)
-                        {
-                            <span class="badge bg-success">Actif</span>
-                        }
-                        else
-                        {
-                            <span class="badge bg-secondary">Désactivé</span>
-                        }
-                    </td>
-                    <td>
-                        <a asp-action="Details" asp-route-id="@a.Id" class="btn btn-sm btn-primary">Fiche</a>
-                        <a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-warning">Modifier</a>
-
-                        <form asp-action="ChangerStatut" asp-route-id="@a.Id" method="post" class="d-inline">
-                            @if (a.EstActif)
-                            {
-                                <button type="submit" class="btn btn-sm btn-outline-danger"
-                                        onclick="return confirm('Désactiver cet adhérent ?');">
-                                    Désactiver
-                                </button>
-                            }
-                            else
-                            {
-                                <button type="submit" class="btn btn-sm btn-outline-success">Réactiver</button>
-                            }
-                        </form>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-    </div>
+  <table class="tableau dense">
+    <thead><tr><th scope="col" class="principal">Nom</th><th scope="col" class="nombre">Téléphone</th><th scope="col">Journées</th><th scope="col">Statut</th><th scope="col" class="nombre">Fin</th><th scope="col" class="boutons-ligne"><span class="cache">Actions</span></th></tr></thead>
+    <tbody>
+    @foreach (var a in Model.Lignes)
+    {
+      var fin = a.AbonnementCourant(Model.Jour)?.DateFin;
+      <tr class="@(a.EstActif ? "" : "inactif")">
+        <td data-l="Nom" class="principal"><a asp-action="Details" asp-route-id="@a.Id">@a.Nom @a.Prenom</a></td>
+        <td data-l="Téléphone" class="nombre">@Affichage.Telephone(a.Telephone)</td>
+        <td data-l="Journées">@a.Genre.Journees()</td>
+        <td data-l="Statut"><partial name="_BadgeSituation" model="a.SituationAu(Model.Jour)" /></td>
+        <td data-l="Fin" class="nombre">@(fin == null ? "Aucune" : Affichage.Date(fin.Value))</td>
+        <td data-l="" class="boutons-ligne"><button type="button" data-fenetre="@Url.Action("Edit", new { id = a.Id })">Modifier</button><partial name="_BoutonStatut" model="a" /></td>
+      </tr>
+    }
+    </tbody>
+  </table>
+  <partial name="_Suite" model="Model.Suite" />
 }
+</div>

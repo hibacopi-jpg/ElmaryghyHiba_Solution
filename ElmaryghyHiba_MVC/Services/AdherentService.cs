@@ -1,5 +1,7 @@
+using System.Text.RegularExpressions;
 using ElmaryghyHiba_MVC.Data;
 using ElmaryghyHiba_MVC.Entities;
+using ElmaryghyHiba_MVC.Models;
 using ElmaryghyHiba_MVC.ViewModels;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -10,108 +12,171 @@ namespace ElmaryghyHiba_MVC.Services
     {
         private readonly GymDbContext _context;
         private readonly UserManager<Utilisateur> _utilisateurs;
+        private readonly IQrCodeService _qrCodes;
+        private readonly IParametresService _parametres;
 
-        public AdherentService(GymDbContext context, UserManager<Utilisateur> utilisateurs)
+        public AdherentService(GymDbContext context, UserManager<Utilisateur> utilisateurs,
+            IQrCodeService qrCodes, IParametresService parametres)
         {
             _context = context;
             _utilisateurs = utilisateurs;
+            _qrCodes = qrCodes;
+            _parametres = parametres;
         }
 
-        public async Task<List<Adherent>> RechercherAsync(string? recherche)
+        public async Task<AdherentsIndexViewModel> ListerAsync(string? q, Situation? statut, Genre? genre, int? nombre)
         {
-            var query = _context.Adherents.AsNoTracking();
-
-            if (!string.IsNullOrWhiteSpace(recherche))
+            var query = _context.AvecAbonnements();
+            if (genre != null)
             {
-                recherche = recherche.Trim();
-                query = query.Where(a => (a.Nom + " " + a.Prenom).Contains(recherche)
-                                      || (a.Prenom + " " + a.Nom).Contains(recherche)
-                                      || a.Telephone.Contains(recherche));
+                query = query.Where(a => a.Genre == genre);
+            }
+            if (!string.IsNullOrWhiteSpace(q))
+            {
+                var texte = q.Trim();
+                var chiffres = Affichage.NormaliserTelephone(texte);
+                query = chiffres.Length > 1 && chiffres.All(char.IsDigit)
+                    ? query.Where(a => a.Telephone.Contains(chiffres))
+                    : query.ParNom(texte);
             }
 
-            return await query.OrderBy(a => a.Nom).ThenBy(a => a.Prenom).ToListAsync();
+            // Le statut dépend des dates et des paiements : il est calculé en C#, pas en SQL
+            var jour = HeureMaroc.Aujourdhui;
+            var lignes = (await query.OrderBy(a => a.Nom).ThenBy(a => a.Prenom).ToListAsync())
+                .Where(a => statut == null || a.SituationAu(jour) == statut).ToList();
+            var suite = SuiteViewModel.Creer(lignes.Count, nombre, 40);
+            return new AdherentsIndexViewModel
+            {
+                Q = q,
+                Statut = statut,
+                Genre = genre,
+                Jour = jour,
+                Lignes = lignes.Take(suite.Affiches).ToList(),
+                Suite = suite
+            };
         }
+
+        public Task<List<Adherent>> ListerActifsAsync() =>
+            _context.Adherents.AsNoTracking().Where(a => a.EstActif)
+                .OrderBy(a => a.Nom).ThenBy(a => a.Prenom).ToListAsync();
 
         public async Task<Adherent?> TrouverAsync(int id) => await _context.Adherents.FindAsync(id);
 
-        public Task<Adherent?> TrouverFicheAsync(int id) =>
-            Fiches().FirstOrDefaultAsync(a => a.Id == id);
+        public Task<int?> TrouverIdParUtilisateurAsync(string utilisateurId) =>
+            _context.Adherents.Where(a => a.UtilisateurId == utilisateurId && a.EstActif)
+                .Select(a => (int?)a.Id).FirstOrDefaultAsync();
 
-        public Task<Adherent?> TrouverParUtilisateurAsync(string utilisateurId) =>
-            Fiches().FirstOrDefaultAsync(a => a.UtilisateurId == utilisateurId);
-
-        private IQueryable<Adherent> Fiches() =>
-            _context.Adherents.AsNoTracking().AsSplitQuery()
-                .Include(a => a.Abonnements.OrderByDescending(b => b.DateDebut)).ThenInclude(b => b.TypeAbonnement)
-                .Include(a => a.Abonnements).ThenInclude(b => b.Paiements)
-                .Include(a => a.Paiements.OrderByDescending(p => p.DatePaiement))
-                .Include(a => a.HistoriqueAcces.OrderByDescending(h => h.DateHeure).Take(10))
-                .Include(a => a.QrCodes);
-
-        public Task<bool> TelephoneExisteAsync(string telephone, int? saufId = null) =>
-            _context.Adherents.AnyAsync(a => a.Telephone == telephone && a.Id != saufId);
-
-        public async Task<Adherent> CreerAsync(AdherentCreateViewModel model)
+        public async Task<FicheAdherentViewModel?> LireFicheAsync(int id, int? nombrePaiements, int? nombreAcces, int pas)
         {
-            var adherent = new Adherent
-            {
-                Nom = model.Nom.Trim(),
-                Prenom = model.Prenom.Trim(),
-                Telephone = model.Telephone,
-                Email = string.IsNullOrWhiteSpace(model.Email) ? null : model.Email.Trim(),
-                DateInscription = DateTime.UtcNow,
-                EstActif = true
-            };
-
-            _context.Adherents.Add(adherent);
-            await _context.SaveChangesAsync();
-            return adherent;
-        }
-
-        public async Task<bool> ModifierAsync(AdherentEditViewModel model)
-        {
-            await using var transaction = await _context.Database.BeginTransactionAsync();
-
-            var adherent = await _context.Adherents.Include(a => a.Utilisateur)
-                .FirstOrDefaultAsync(a => a.Id == model.Id);
-            if (adherent == null)
-            {
-                return false;
-            }
-
-            adherent.Nom = model.Nom.Trim();
-            adherent.Prenom = model.Prenom.Trim();
-            adherent.Telephone = model.Telephone;
-            adherent.Email = string.IsNullOrWhiteSpace(model.Email) ? null : model.Email.Trim();
-
-            await _context.SaveChangesAsync();
-
-            // L'adhérent se connecte avec son téléphone : le compte doit suivre la fiche
-            if (adherent.Utilisateur != null && adherent.Utilisateur.UserName != model.Telephone)
-            {
-                adherent.Utilisateur.PhoneNumber = model.Telephone;
-                var resultat = await _utilisateurs.SetUserNameAsync(adherent.Utilisateur, model.Telephone);
-                if (!resultat.Succeeded)
-                {
-                    return false; // la transaction n'est pas validée : rien n'est enregistré
-                }
-            }
-
-            await transaction.CommitAsync();
-            return true;
-        }
-
-        public async Task<Adherent?> ChangerStatutAsync(int id)
-        {
-            var adherent = await _context.Adherents.FindAsync(id);
+            var adherent = await _context.AvecAbonnements().FirstOrDefaultAsync(a => a.Id == id);
             if (adherent == null)
             {
                 return null;
             }
 
+            var jour = HeureMaroc.Aujourdhui;
+            var salle = await _parametres.LireAsync();
+            var paiements = await _context.Paiements.AsNoTracking()
+                .Include(p => p.Abonnement!).ThenInclude(a => a.TypeAbonnement)
+                .Where(p => p.AdherentId == id)
+                .OrderByDescending(p => p.DatePaiement).ThenByDescending(p => p.Id).ToListAsync();
+            var suitePaiements = SuiteViewModel.Creer(paiements.Count, nombrePaiements, pas, "paiements");
+
+            var acces = _context.Acces.AsNoTracking().Where(a => a.AdherentId == id);
+            var suiteAcces = SuiteViewModel.Creer(await acces.CountAsync(), nombreAcces, pas, "acces");
+            var debutMois = HeureMaroc.VersUtc(new DateTime(jour.Year, jour.Month, 1));
+            var code = await _qrCodes.LireCodePersonnelAsync(id);
+
+            return new FicheAdherentViewModel
+            {
+                Adherent = adherent,
+                Jour = jour,
+                Abonnement = adherent.AbonnementCourant(jour),
+                Situation = adherent.SituationAu(jour),
+                Dus = PaiementService.CalculerDus(adherent, salle.Inscription),
+                Paiements = paiements.Take(suitePaiements.Affiches).ToList(),
+                SuitePaiements = suitePaiements,
+                Acces = await acces.OrderByDescending(a => a.DateHeure).ThenByDescending(a => a.Id)
+                    .Take(suiteAcces.Affiches).ToListAsync(),
+                SuiteAcces = suiteAcces,
+                EntreesDuMois = await acces.CountAsync(a => a.Resultat == ResultatControle.Autorise
+                    && !a.EstSimulation && a.DateHeure >= debutMois),
+                Code = code,
+                ImageQr = code == null ? null : _qrCodes.GenererImage(code),
+                Salle = salle
+            };
+        }
+
+        public async Task<ResultatOperation> EnregistrerAsync(AdherentViewModel model)
+        {
+            // RG02 : un numéro de téléphone n'appartient qu'à une personne
+            var telephone = Affichage.NormaliserTelephone(model.Telephone);
+            var autre = await _context.Adherents.AsNoTracking()
+                .FirstOrDefaultAsync(a => a.Telephone == telephone && a.Id != model.Id);
+            if (autre != null)
+            {
+                return ResultatOperation.Echec($"Ce numéro est déjà utilisé par {autre.Prenom} {autre.Nom}.",
+                    nameof(model.Telephone));
+            }
+
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            Adherent? adherent;
+            if (model.Id == 0)
+            {
+                adherent = new Adherent { DateInscription = DateTime.UtcNow, EstActif = true };
+                _context.Adherents.Add(adherent);
+            }
+            else
+            {
+                adherent = await _context.Adherents.Include(a => a.Utilisateur).FirstOrDefaultAsync(a => a.Id == model.Id);
+                if (adherent == null)
+                {
+                    return ResultatOperation.Echec("Adhérent introuvable.");
+                }
+            }
+
+            adherent.Prenom = Nettoyer(model.Prenom);
+            adherent.Nom = Nettoyer(model.Nom);
+            adherent.Telephone = telephone;
+            adherent.Genre = model.Genre;
+            await _context.SaveChangesAsync();
+
+            if (model.Id == 0)
+            {
+                await _qrCodes.CreerQrPersonnelAsync(adherent.Id);
+            }
+            // L'adhérent se connecte avec son téléphone : le compte doit suivre la fiche
+            else if (adherent.Utilisateur != null && adherent.Utilisateur.UserName != telephone)
+            {
+                adherent.Utilisateur.PhoneNumber = telephone;
+                var resultat = await _utilisateurs.SetUserNameAsync(adherent.Utilisateur, telephone);
+                if (!resultat.Succeeded)
+                {
+                    // La transaction n'est pas validée : rien n'est enregistré
+                    return ResultatOperation.Echec("Ce numéro est déjà utilisé par un autre compte.", nameof(model.Telephone));
+                }
+            }
+
+            await transaction.CommitAsync();
+            return ResultatOperation.Ok(model.Id == 0
+                ? $"{adherent.Prenom} {adherent.Nom} est inscrit dans la liste."
+                : "Modifications enregistrées.", adherent.Id);
+        }
+
+        public async Task<ResultatOperation> ChangerStatutAsync(int id)
+        {
+            var adherent = await _context.Adherents.FindAsync(id);
+            if (adherent == null)
+            {
+                return ResultatOperation.Echec("Adhérent introuvable.");
+            }
             adherent.EstActif = !adherent.EstActif;
             await _context.SaveChangesAsync();
-            return adherent;
+            return ResultatOperation.Ok($"{adherent.Prenom} {adherent.Nom} est "
+                + (adherent.EstActif ? "réactivé." : "désactivé."), id);
         }
+
+        // Retire les espaces en trop
+        private static string Nettoyer(string texte) => Regex.Replace(texte.Trim(), @"\s+", " ");
     }
 }

@@ -1,6 +1,7 @@
 using ElmaryghyHiba_MVC.Data;
 using ElmaryghyHiba_MVC.Entities;
 using ElmaryghyHiba_MVC.Models;
+using ElmaryghyHiba_MVC.ViewModels;
 using Microsoft.EntityFrameworkCore;
 
 namespace ElmaryghyHiba_MVC.Services
@@ -9,104 +10,120 @@ namespace ElmaryghyHiba_MVC.Services
     {
         private readonly GymDbContext _context;
         private readonly IQrCodeService _qrCodes;
+        private readonly IParametresService _parametres;
 
-        public AccesService(GymDbContext context, IQrCodeService qrCodes)
+        public AccesService(GymDbContext context, IQrCodeService qrCodes, IParametresService parametres)
         {
             _context = context;
             _qrCodes = qrCodes;
+            _parametres = parametres;
         }
 
-        public async Task<Acces> ControlerParQrAsync(string jeton)
+        public async Task<ResultatControleViewModel> ControlerCodeAsync(string? code, string typeControle, DateTime? momentSimule)
         {
-            // La base ne contient que l'empreinte du jeton : on compare donc les empreintes
-            var hash = _qrCodes.Hacher(_qrCodes.NormaliserCode(jeton));
-            var qr = await _context.QrCodes.AsNoTracking().FirstOrDefaultAsync(q => q.JetonHash == hash);
-
-            if (qr == null || qr.EstRevoque)
-            {
-                return await EnregistrerAsync(qr?.AdherentId, MotifsRefus.QrInconnu, TypesControle.Qr);
-            }
-
-            var motif = await ChercherMotifRefusAsync(qr.AdherentId);
-            return await EnregistrerAsync(qr.AdherentId, motif, TypesControle.Qr);
+            // La base ne contient que l'empreinte du code : on compare donc les empreintes
+            var propre = _qrCodes.NormaliserCode(code);
+            var hash = _qrCodes.Hacher(propre);
+            var adherentId = await _context.QrCodes.Where(q => q.JetonHash == hash && !q.EstRevoque)
+                .Select(q => (int?)q.AdherentId).FirstOrDefaultAsync();
+            return await ControlerAsync(adherentId, propre, typeControle, momentSimule);
         }
 
-        public async Task<Acces?> ControlerManuellementAsync(int adherentId)
-        {
-            if (!await _context.Adherents.AnyAsync(a => a.Id == adherentId))
-            {
-                return null;
-            }
+        public async Task<ResultatControleViewModel?> ControlerAdherentAsync(int adherentId, string typeControle, DateTime? momentSimule) =>
+            await _context.Adherents.AnyAsync(a => a.Id == adherentId)
+                ? await ControlerAsync(adherentId, null, typeControle, momentSimule)
+                : null;
 
-            var motif = await ChercherMotifRefusAsync(adherentId);
-            return await EnregistrerAsync(adherentId, motif, TypesControle.Manuel);
+        private async Task<ResultatControleViewModel> ControlerAsync(int? adherentId, string? code, string typeControle, DateTime? momentSimule)
+        {
+            var moment = momentSimule ?? HeureMaroc.Maintenant;
+            var salle = await _parametres.LireAsync();
+            var adherent = adherentId == null
+                ? null
+                : await _context.AvecAbonnements().FirstAsync(a => a.Id == adherentId);
+            var motif = ChercherMotifRefus(adherent, moment, salle);
+
+            // RG10 : chaque contrôle est enregistré, autorisé ou refusé
+            _context.Acces.Add(new Acces
+            {
+                AdherentId = adherentId,
+                DateHeure = HeureMaroc.VersUtc(moment),
+                Resultat = motif == null ? ResultatControle.Autorise : ResultatControle.Refuse,
+                Motif = motif,
+                TypeControle = typeControle,
+                CodeInconnu = adherentId == null ? code?[..Math.Min(code.Length, 60)] : null,
+                EstSimulation = momentSimule != null
+            });
+            await _context.SaveChangesAsync();
+
+            var abonnement = adherent?.AbonnementCourant(moment);
+            return new ResultatControleViewModel
+            {
+                Autorise = motif == null,
+                Motif = motif,
+                Nom = adherent == null ? null : $"{adherent.Prenom} {adherent.Nom}",
+                Initiales = adherent == null ? null : Affichage.Initiales(adherent.Prenom, adherent.Nom),
+                Abonnement = abonnement == null
+                    ? null
+                    : $"{abonnement.TypeAbonnement!.Libelle}, jusqu’au {Affichage.Date(abonnement.DateFin)}",
+                Moment = Affichage.Moment(moment),
+                Simulation = momentSimule != null
+            };
         }
 
         /// <summary>
-        /// Règle RG09. Renvoie null si l'accès est autorisé, sinon le motif du refus.
+        /// Règle RG09. Renvoie null si l'accès est autorisé, sinon la raison du refus.
         /// Les conditions sont vérifiées une par une, dans l'ordre.
         /// </summary>
-        private async Task<string?> ChercherMotifRefusAsync(int adherentId)
+        public static string? ChercherMotifRefus(Adherent? adherent, DateTime moment, SalleViewModel salle)
         {
-            var jour = HeureMaroc.Aujourdhui;
-            var adherent = await _context.Adherents.AsNoTracking()
-                .Include(a => a.Abonnements).ThenInclude(b => b.Paiements)
-                .FirstAsync(a => a.Id == adherentId);
+            // 1. Le code appartient-il à quelqu'un ?
+            if (adherent == null)
+            {
+                return MotifsRefus.QrInconnu;
+            }
 
-            // 1. L'adhérent est-il actif ?
+            // 2. L'adhérent est-il actif ?
             if (!adherent.EstActif)
             {
                 return MotifsRefus.AdherentDesactive;
             }
 
-            // 2. A-t-il un abonnement qui contient la date du jour ? (un seul possible grâce à RG05)
-            var abonnement = adherent.Abonnements
-                .FirstOrDefault(a => a.DateDebut.Date <= jour && a.DateFin.Date >= jour);
-            if (abonnement == null)
+            // 3. A-t-il un abonnement qui contient ce jour, non suspendu et payé ?
+            var abonnement = adherent.AbonnementCourant(moment);
+            if (abonnement == null || abonnement.DateDebut > moment.Date)
             {
-                return adherent.Abonnements.Any(a => a.StatutAu(jour) == StatutAbonnement.Expire)
-                    ? MotifsRefus.AbonnementExpire
-                    : MotifsRefus.AucunAbonnement;
+                return MotifsRefus.AucunAbonnement;
+            }
+            switch (abonnement.StatutAu(moment))
+            {
+                case StatutAbonnement.Expire: return MotifsRefus.AbonnementExpire;
+                case StatutAbonnement.Suspendu: return MotifsRefus.AbonnementSuspendu;
+                case StatutAbonnement.EnAttentePaiement: return MotifsRefus.PaiementRequis;
             }
 
-            // 3. L'abonnement est-il suspendu ?
-            if (abonnement.Statut == StatutAbonnement.Suspendu)
+            // 4. La journée est-elle réservée aux femmes ou aux hommes ?
+            if (adherent.Genre == null)
             {
-                return MotifsRefus.AbonnementSuspendu;
+                return MotifsRefus.GenreManquant;
+            }
+            var horaire = salle.Horaires[(int)moment.DayOfWeek];
+            if (horaire.Public == PublicJour.Femmes && adherent.Genre != Genre.Femme)
+            {
+                return MotifsRefus.JourneeFemmes;
+            }
+            if (horaire.Public == PublicJour.Hommes && adherent.Genre != Genre.Homme)
+            {
+                return MotifsRefus.JourneeHommes;
             }
 
-            // 4. L'abonnement est-il Actif et la date du jour payée ?
-            if (abonnement.Statut != StatutAbonnement.Actif || !abonnement.EstPayeAu(jour))
-            {
-                return MotifsRefus.PaiementRequis;
-            }
-
-            return null;
+            // 5. La salle est-elle ouverte à cette heure ?
+            return horaire.EstOuverteA(moment) ? null : MotifsRefus.SalleFermee;
         }
 
-        // RG10 : chaque contrôle est enregistré, autorisé ou refusé
-        private async Task<Acces> EnregistrerAsync(int? adherentId, string? motif, string typeControle)
+        public async Task<AccesIndexViewModel> ListerAsync(string? q, DateTime? du, DateTime? au, string? resultat, int? nombre)
         {
-            var acces = new Acces
-            {
-                AdherentId = adherentId,
-                DateHeure = DateTime.UtcNow,
-                Resultat = motif == null ? ResultatControle.Autorise : ResultatControle.Refuse,
-                Motif = motif,
-                TypeControle = typeControle
-            };
-            _context.Acces.Add(acces);
-            await _context.SaveChangesAsync();
-            return acces;
-        }
-
-        public Task<Acces?> TrouverAsync(int id) =>
-            _context.Acces.AsNoTracking().Include(a => a.Adherent).FirstOrDefaultAsync(a => a.Id == id);
-
-        public Task<List<Acces>> ListerAsync(DateTime? du, DateTime? au, string? recherche, int maximum)
-        {
-            var query = _context.Acces.AsNoTracking().Include(a => a.Adherent).AsQueryable();
-
+            var query = _context.Acces.AsNoTracking();
             if (du != null)
             {
                 var debut = HeureMaroc.VersUtc(du.Value.Date);
@@ -117,16 +134,64 @@ namespace ElmaryghyHiba_MVC.Services
                 var fin = HeureMaroc.VersUtc(au.Value.Date.AddDays(1));
                 query = query.Where(a => a.DateHeure < fin);
             }
-            if (!string.IsNullOrWhiteSpace(recherche))
+            if (resultat is "oui" or "non")
             {
-                recherche = recherche.Trim();
-                query = query.Where(a => a.Adherent != null
-                    && ((a.Adherent.Nom + " " + a.Adherent.Prenom).Contains(recherche)
-                     || (a.Adherent.Prenom + " " + a.Adherent.Nom).Contains(recherche)
-                     || a.Adherent.Telephone.Contains(recherche)));
+                var voulu = resultat == "oui" ? ResultatControle.Autorise : ResultatControle.Refuse;
+                query = query.Where(a => a.Resultat == voulu);
+            }
+            if (!string.IsNullOrWhiteSpace(q))
+            {
+                var texte = q.Trim();
+                var ids = _context.Adherents.ParNom(texte).Select(a => a.Id);
+                query = query.Where(a => a.AdherentId == null
+                    ? ("Inconnu " + a.CodeInconnu).Contains(texte)
+                    : ids.Contains(a.AdherentId.Value));
             }
 
-            return query.OrderByDescending(a => a.DateHeure).Take(maximum).ToListAsync();
+            var suite = SuiteViewModel.Creer(await query.CountAsync(), nombre, 25);
+            return new AccesIndexViewModel
+            {
+                Q = q,
+                Du = du,
+                Au = au,
+                Resultat = resultat,
+                Refuses = await query.CountAsync(a => a.Resultat == ResultatControle.Refuse),
+                Lignes = await query.Include(a => a.Adherent)
+                    .OrderByDescending(a => a.DateHeure).ThenByDescending(a => a.Id).Take(suite.Affiches).ToListAsync(),
+                Suite = suite
+            };
+        }
+
+        public async Task<ScannerViewModel> PreparerScannerAsync()
+        {
+            var salle = await _parametres.LireAsync();
+            var jour = HeureMaroc.Aujourdhui;
+            var adherents = await _context.AvecAbonnements().OrderBy(a => a.Id).ToListAsync();
+
+            var model = new ScannerViewModel();
+            for (var i = 1; i <= 7; i++)
+            {
+                var date = jour.AddDays(i);
+                var ouvert = salle.Horaires[(int)date.DayOfWeek].Public;
+                model.Jours.Add((date, $"{Affichage.Jours[(int)date.DayOfWeek]} {Affichage.Date(date)[..5]}, "
+                    + (ouvert == PublicJour.Ferme ? "fermé" : $"journée {ouvert.Classe()}")));
+            }
+
+            void Proposer(string cas, Situation situation, Genre? genre = null)
+            {
+                var a = adherents.FirstOrDefault(x => x.SituationAu(jour) == situation && (genre == null || x.Genre == genre));
+                if (a != null)
+                {
+                    model.Essais.Add((cas, a.Id, $"{a.Prenom} {a.Nom}"));
+                }
+            }
+            Proposer("Actif, homme", Situation.Actif, Genre.Homme);
+            Proposer("Active, femme", Situation.Actif, Genre.Femme);
+            Proposer("Expiré", Situation.Expire);
+            Proposer("Impayé", Situation.Attente);
+            Proposer("Suspendu", Situation.Suspendu);
+            Proposer("Désactivé", Situation.Desactive);
+            return model;
         }
     }
 }
