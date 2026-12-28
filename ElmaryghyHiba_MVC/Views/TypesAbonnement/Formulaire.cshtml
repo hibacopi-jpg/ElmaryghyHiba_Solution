@@ -1,46 +1,29 @@
 @model TypeAbonnementViewModel
-@{ ViewData["Title"] = Model.Id == 0 ? "Ajouter un type d'abonnement" : "Modifier un type d'abonnement"; }
-
-<h2>@ViewData["Title"]</h2>
-
-<div class="row">
-    <div class="col-md-6">
-        <form asp-action="Enregistrer" asp-route-id="" method="post">
-            <input type="hidden" asp-for="Id" />
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-            <div class="mb-3">
-                <label asp-for="Libelle" class="form-label"></label>
-                <input asp-for="Libelle" class="form-control" />
-                <span asp-validation-for="Libelle" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="DureeMois" class="form-label"></label>
-                <input asp-for="DureeMois" class="form-control" />
-                <span asp-validation-for="DureeMois" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="PrixDefaut" class="form-label"></label>
-                <input asp-for="PrixDefaut" type="number" step="0.01" class="form-control" />
-                <span asp-validation-for="PrixDefaut" class="text-danger"></span>
-            </div>
-
-            <fieldset class="mb-3">
-                <legend class="fs-6">Activités incluses</legend>
-                @foreach (var a in Model.ActivitesDisponibles)
-                {
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="ActiviteIds" value="@a.Id" id="activite-@a.Id"
-                               checked="@Model.ActiviteIds.Contains(a.Id)" />
-                        <label class="form-check-label" for="activite-@a.Id">@a.Nom</label>
-                    </div>
-                }
-            </fieldset>
-
-            <button type="submit" class="btn btn-success">Enregistrer</button>
-            <a asp-action="Index" class="btn btn-secondary">Annuler</a>
-        </form>
+@{
+    Layout = Context.Request.EstAjax() ? null : "_LayoutFenetre";
+    ViewData["Title"] = Model.Id == 0 ? "Ajouter un type d'abonnement" : "Modifier un type d'abonnement";
+}
+<form asp-action="Enregistrer" asp-route-id="" method="post" novalidate>
+  <h2>@ViewData["Title"]</h2>
+  <div asp-validation-summary="ModelOnly" class="erreur" role="alert"></div>
+  <input type="hidden" asp-for="Id">
+  <div class="fenetre-corps">
+    <div class="champ"><label asp-for="Libelle"></label><input asp-for="Libelle" autocomplete="off"><span asp-validation-for="Libelle"></span></div>
+    <div class="paire">
+      <div class="champ"><label asp-for="DureeMois"></label><input asp-for="DureeMois" inputmode="numeric" data-msg-number="Écrivez un nombre."><span asp-validation-for="DureeMois"></span></div>
+      <div class="champ"><label asp-for="PrixDefaut"></label><input asp-for="PrixDefaut" inputmode="numeric" data-msg-number="Écrivez un nombre."><span asp-validation-for="PrixDefaut"></span></div>
     </div>
-</div>
-
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+    <fieldset class="champ"><legend class="legende">Activités comprises</legend>
+      <div class="boutons-choix">
+      @foreach (var a in Model.ActivitesDisponibles)
+      {
+        <label><input type="checkbox" name="ActiviteIds" value="@a.Id" checked="@Model.ActiviteIds.Contains(a.Id)"><span>@a.Nom</span></label>
+      }
+      </div>
+    </fieldset>
+  </div>
+  <div class="fenetre-actions">
+    <a class="bouton bouton-filet" asp-action="Index" data-annuler>Annuler</a>
+    <button class="bouton bouton-plein" type="submit">Enregistrer</button>
+  </div>
+</form>

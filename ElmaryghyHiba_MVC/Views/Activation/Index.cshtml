@@ -1,27 +1,18 @@
 @model ActivationTelephoneViewModel
-@{ ViewData["Title"] = "Activer mon compte"; }
+<section class="connexion">
+  <div class="connexion-form">
+    <p>Étape 1 sur 3</p>
+    <h1>Votre téléphone</h1>
+    <form class="formulaire" asp-action="Index" asp-route-jeton="" method="post" novalidate>
+      <div asp-validation-summary="ModelOnly" class="erreur" role="alert"></div>
+      <input type="hidden" asp-for="Jeton">
+      <div class="champ"><label asp-for="Telephone"></label><input asp-for="Telephone" type="tel" autocomplete="tel"><span asp-validation-for="Telephone"></span></div>
+      <button class="bouton bouton-noir" type="submit">Recevoir mon code</button>
+    </form>
+  </div>
+  <div class="connexion-sept" aria-hidden="true"><div class="sept-photo"><img src="/images/halteres-rangee.webp" width="1600" height="1067" alt="" loading="lazy"></div></div>
+</section>
 
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-        <div class="card">
-            <div class="card-body p-4">
-                <p class="text-muted mb-1">Étape 1 sur 3</p>
-                <h2 class="mb-3">Votre téléphone</h2>
-
-                <form asp-action="Index" asp-route-jeton="" method="post">
-                    <input type="hidden" asp-for="Jeton" />
-                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
-                    <div class="mb-3">
-                        <label asp-for="Telephone" class="form-label"></label>
-                        <input asp-for="Telephone" class="form-control" type="tel" placeholder="0612345678" autocomplete="tel" />
-                        <span asp-validation-for="Telephone" class="text-danger"></span>
-                    </div>
-                    <button type="submit" class="btn btn-primary w-100">Recevoir mon code</button>
-                </form>
-
-            </div>
-        </div>
-    </div>
-</div>
-
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+@section Scripts {
+  <partial name="_ValidationScriptsPartial" />
+}

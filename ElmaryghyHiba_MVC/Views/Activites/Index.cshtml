@@ -1,42 +1,29 @@
 @model List<Activite>
-@{ ViewData["Title"] = "Activités"; }
-
-<div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
-    <h2 class="mb-0">Activités</h2>
-    <a asp-action="Create" class="btn btn-primary">+ Ajouter une activité</a>
-</div>
-
+@{
+    ViewData["Title"] = "Activités";
+}
+<p class="retour"><a asp-controller="Parametres" asp-action="Index">Paramètres</a></p>
+<header class="barre-titre"><h1>Activités</h1><button class="bouton bouton-plein" type="button" data-fenetre="@Url.Action("Create")">Ajouter une activité</button></header>
+<div data-liste data-zone="liste">
 @if (Model.Count == 0)
 {
-    <p>Aucune activité.</p>
+  <p class="vide">Aucune activité.</p>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-striped">
-            <thead><tr><th>Nom</th><th>Description</th><th>Incluse dans</th><th>Actions</th></tr></thead>
-            <tbody>
-                @foreach (var a in Model)
-                {
-                    <tr>
-                        <td>@a.Nom</td>
-                        <td>@(a.Description ?? "-")</td>
-                        <td>
-                            @foreach (var lien in a.TypesAbonnement.OrderBy(l => l.TypeAbonnement?.DureeMois))
-                            {
-                                <span class="badge bg-secondary">@lien.TypeAbonnement?.Libelle</span>
-                            }
-                        </td>
-                        <td class="text-nowrap">
-                            <a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-warning">Modifier</a>
-                            <form asp-action="Delete" asp-route-id="@a.Id" method="post" class="d-inline">
-                                <button class="btn btn-sm btn-outline-danger"
-                                        onclick="return confirm('Supprimer cette activité ?');">Supprimer</button>
-                            </form>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+  <table class="tableau">
+    <thead><tr><th scope="col" class="principal">Nom</th><th scope="col">Description</th><th scope="col">Comprise dans</th><th scope="col" class="boutons-ligne"><span class="cache">Actions</span></th></tr></thead>
+    <tbody>
+    @foreach (var x in Model)
+    {
+      <tr>
+        <td data-l="Nom" class="principal">@x.Nom</td>
+        <td data-l="Description">@x.Description</td>
+        <td data-l="Comprise dans">@string.Join(", ", x.TypesAbonnement.OrderBy(l => l.TypeAbonnement?.DureeMois).Select(l => l.TypeAbonnement?.Libelle))</td>
+        <td data-l="" class="boutons-ligne"><button type="button" data-fenetre="@Url.Action("Edit", new { id = x.Id })">Modifier</button><button type="button" data-poster="@Url.Action("Delete", new { id = x.Id })" data-titre="Supprimer @x.Nom" data-texte="Elle sera aussi retirée des types d’abonnement. Les pages du site public ne changent pas." data-valider="Supprimer">Supprimer</button></td>
+      </tr>
+    }
+    </tbody>
+  </table>
 }
+</div>

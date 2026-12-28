@@ -20,7 +20,7 @@ namespace ElmaryghyHiba_MVC.ViewModels
         [Required(ErrorMessage = "Le prix est obligatoire.")]
         [Range(1, 100000, ErrorMessage = "Le prix doit être compris entre 1 et 100 000 DH.")]
         [Display(Name = "Prix par défaut (DH)")]
-        public decimal? PrixDefaut { get; set; }
+        public int? PrixDefaut { get; set; }
 
         /// <summary>Activités cochées (relation N-N).</summary>
         public List<int> ActiviteIds { get; set; } = new();

@@ -1,27 +1,18 @@
 @model ActiviteViewModel
-@{ ViewData["Title"] = Model.Id == 0 ? "Ajouter une activité" : "Modifier une activité"; }
-
-<h2>@ViewData["Title"]</h2>
-
-<div class="row">
-    <div class="col-md-6">
-        <form asp-action="Enregistrer" asp-route-id="" method="post">
-            <input type="hidden" asp-for="Id" />
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="mb-3">
-                <label asp-for="Nom" class="form-label"></label>
-                <input asp-for="Nom" class="form-control" />
-                <span asp-validation-for="Nom" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="Description" class="form-label"></label>
-                <input asp-for="Description" class="form-control" />
-                <span asp-validation-for="Description" class="text-danger"></span>
-            </div>
-            <button type="submit" class="btn btn-success">Enregistrer</button>
-            <a asp-action="Index" class="btn btn-secondary">Annuler</a>
-        </form>
-    </div>
-</div>
-
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+@{
+    Layout = Context.Request.EstAjax() ? null : "_LayoutFenetre";
+    ViewData["Title"] = Model.Id == 0 ? "Ajouter une activité" : "Modifier une activité";
+}
+<form asp-action="Enregistrer" asp-route-id="" method="post" novalidate>
+  <h2>@ViewData["Title"]</h2>
+  <div asp-validation-summary="ModelOnly" class="erreur" role="alert"></div>
+  <input type="hidden" asp-for="Id">
+  <div class="fenetre-corps">
+    <div class="champ"><label asp-for="Nom"></label><input asp-for="Nom" autocomplete="off"><span asp-validation-for="Nom"></span></div>
+    <div class="champ"><label asp-for="Description"></label><input asp-for="Description" autocomplete="off"><span asp-validation-for="Description"></span></div>
+  </div>
+  <div class="fenetre-actions">
+    <a class="bouton bouton-filet" asp-action="Index" data-annuler>Annuler</a>
+    <button class="bouton bouton-plein" type="submit">Enregistrer</button>
+  </div>
+</form>

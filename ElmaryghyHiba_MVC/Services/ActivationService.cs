@@ -91,7 +91,11 @@ namespace ElmaryghyHiba_MVC.Services
 
             token.EstUtilise = true;
             adherent.UtilisateurId = utilisateur.Id;
-            await _qrCodes.CreerQrPersonnelAsync(adherent.Id);
+            // La carte déjà imprimée doit continuer à marcher : on crée un QR seulement s'il n'y en a pas
+            if (await _qrCodes.LireCodePersonnelAsync(adherent.Id) == null)
+            {
+                await _qrCodes.CreerQrPersonnelAsync(adherent.Id);
+            }
 
             await transaction.CommitAsync();
             return ResultatOperation.Ok("Compte activé. Connectez-vous avec votre téléphone et votre mot de passe.");

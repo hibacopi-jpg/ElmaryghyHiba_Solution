@@ -8,7 +8,7 @@ namespace ElmaryghyHiba_MVC.Controllers
 {
     // EG07 : gérer les types d'abonnement (nom, durée, prix, activités incluses)
     [Authorize(Roles = Roles.Gerant)]
-    public class TypesAbonnementController : Controller
+    public class TypesAbonnementController : GerantController
     {
         private readonly ICatalogueService _catalogue;
 
@@ -40,7 +40,7 @@ namespace ElmaryghyHiba_MVC.Controllers
                 Id = type.Id,
                 Libelle = type.Libelle,
                 DureeMois = type.DureeMois,
-                PrixDefaut = type.PrixDefaut,
+                PrixDefaut = (int)type.PrixDefaut,
                 ActiviteIds = type.Activites.Select(a => a.ActiviteId).ToList(),
                 ActivitesDisponibles = await _catalogue.ListerActivitesAsync()
             });
@@ -56,10 +56,9 @@ namespace ElmaryghyHiba_MVC.Controllers
                 var resultat = await _catalogue.EnregistrerTypeAsync(model);
                 if (resultat.Succes)
                 {
-                    TempData["Message"] = resultat.Message;
-                    return RedirectToAction(nameof(Index));
+                    return Terminer(resultat, Url.Action(nameof(Index))!);
                 }
-                ModelState.AddModelError(string.Empty, resultat.Message);
+                AjouterErreur(resultat);
             }
 
             model.ActivitesDisponibles = await _catalogue.ListerActivitesAsync();
@@ -68,11 +67,7 @@ namespace ElmaryghyHiba_MVC.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Delete(int id)
-        {
-            var resultat = await _catalogue.SupprimerTypeAsync(id);
-            TempData[resultat.Succes ? "Message" : "Erreur"] = resultat.Message;
-            return RedirectToAction(nameof(Index));
-        }
+        public async Task<IActionResult> Delete(int id) =>
+            Terminer(await _catalogue.SupprimerTypeAsync(id), Url.Action(nameof(Index))!);
     }
 }

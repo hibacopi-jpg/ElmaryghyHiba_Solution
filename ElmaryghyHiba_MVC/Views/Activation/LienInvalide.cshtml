@@ -1,7 +1,8 @@
-@{ ViewData["Title"] = "Lien non valable"; }
-
-<div class="alert alert-danger">
-    <h2 class="alert-heading">Activation refusée</h2>
-    <p class="mb-0">Ce QR Code d'activation est inconnu, déjà utilisé ou expiré (48 heures). Demandez-en un nouveau au gérant.</p>
-</div>
-<a asp-controller="Account" asp-action="Connexion" class="btn btn-primary">J'ai déjà un compte</a>
+<section class="connexion">
+  <div class="connexion-form">
+    <h1>Activation refusée</h1>
+    <p>Ce QR Code d'activation est inconnu, déjà utilisé ou expiré (48 heures). Demandez-en un nouveau à l'accueil de la salle.</p>
+    <p><a class="bouton bouton-noir" asp-controller="Account" asp-action="Connexion">J'ai déjà un compte</a></p>
+  </div>
+  <div class="connexion-sept" aria-hidden="true"><div class="sept-photo"><img src="/images/halteres-rangee.webp" width="1600" height="1067" alt="" loading="lazy"></div></div>
+</section>

@@ -39,7 +39,7 @@ namespace ElmaryghyHiba_MVC.Controllers
             }
 
             // RG13 : le numéro doit être celui de la fiche
-            if (ModelState.IsValid && token.Adherent!.Telephone != model.Telephone.Replace(" ", ""))
+            if (ModelState.IsValid && token.Adherent!.Telephone != Affichage.NormaliserTelephone(model.Telephone))
             {
                 ModelState.AddModelError(nameof(model.Telephone), "Ce numéro ne correspond pas à votre fiche.");
             }

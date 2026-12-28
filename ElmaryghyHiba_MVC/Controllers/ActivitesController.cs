@@ -8,7 +8,7 @@ namespace ElmaryghyHiba_MVC.Controllers
 {
     // EG17 : gérer les activités proposées par la salle
     [Authorize(Roles = Roles.Gerant)]
-    public class ActivitesController : Controller
+    public class ActivitesController : GerantController
     {
         private readonly ICatalogueService _catalogue;
 
@@ -46,21 +46,16 @@ namespace ElmaryghyHiba_MVC.Controllers
                 var resultat = await _catalogue.EnregistrerActiviteAsync(model);
                 if (resultat.Succes)
                 {
-                    TempData["Message"] = resultat.Message;
-                    return RedirectToAction(nameof(Index));
+                    return Terminer(resultat, Url.Action(nameof(Index))!);
                 }
-                ModelState.AddModelError(string.Empty, resultat.Message);
+                AjouterErreur(resultat);
             }
             return View("Formulaire", model);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Delete(int id)
-        {
-            var resultat = await _catalogue.SupprimerActiviteAsync(id);
-            TempData[resultat.Succes ? "Message" : "Erreur"] = resultat.Message;
-            return RedirectToAction(nameof(Index));
-        }
+        public async Task<IActionResult> Delete(int id) =>
+            Terminer(await _catalogue.SupprimerActiviteAsync(id), Url.Action(nameof(Index))!);
     }
 }

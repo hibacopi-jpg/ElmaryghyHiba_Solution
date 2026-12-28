@@ -1,6 +1,10 @@
 @{
     // « page » sur le lien de la page ouverte, rien sur les autres
     var ouverte = ViewContext.RouteData.Values["controller"]?.ToString();
+    if (ouverte is "TypesAbonnement" or "Activites")
+    {
+        ouverte = "Parametres"; // ces deux pages s'ouvrent depuis Paramètres
+    }
     string? Page(string nom) => nom == ouverte ? "page" : null;
 }
 <header class="lateral">

@@ -1,0 +1,39 @@
+@model ParametresViewModel
+@{
+    ViewData["Title"] = "Paramètres";
+    var heures = Enumerable.Range(0, 25).Select(h => new SelectListItem(h == 24 ? "minuit" : h + " h", h.ToString())).ToList();
+}
+<header class="barre-titre"><h1>Paramètres</h1></header>
+<form class="parametres" asp-action="Index" method="post" novalidate>
+  <section class="bloc"><h2>Tarifs</h2>
+    <div class="grille-champs">
+      @for (var i = 0; i < Model.Tarifs.Count; i++)
+      {
+        <div class="champ"><label asp-for="Tarifs[i].Prix">@Model.Tarifs[i].Libelle, musculation / cardio (DH)</label><input asp-for="Tarifs[i].Prix" min="0" step="1" data-msg-min="@ParametresViewModel.MessagePrix" data-msg-step="@ParametresViewModel.MessagePrix" data-msg-number="@ParametresViewModel.MessagePrix" inputmode="numeric"><input type="hidden" asp-for="Tarifs[i].TypeId"><input type="hidden" asp-for="Tarifs[i].Libelle"><span asp-validation-for="Tarifs[i].Prix"></span></div>
+      }
+      <div class="champ"><label asp-for="Taekwondo"></label><input asp-for="Taekwondo" min="0" step="1" data-msg-min="@ParametresViewModel.MessagePrix" data-msg-step="@ParametresViewModel.MessagePrix" data-msg-number="@ParametresViewModel.MessagePrix" inputmode="numeric"><span asp-validation-for="Taekwondo"></span></div>
+      <div class="champ"><label asp-for="Inscription"></label><input asp-for="Inscription" min="0" step="1" data-msg-min="@ParametresViewModel.MessagePrix" data-msg-step="@ParametresViewModel.MessagePrix" data-msg-number="@ParametresViewModel.MessagePrix" inputmode="numeric"><span asp-validation-for="Inscription"></span></div>
+    </div>
+    <p class="aide">Les abonnements déjà créés gardent leur prix.</p>
+  </section>
+  <section class="bloc"><h2>Horaires</h2>
+    <div class="reglage-horaires">
+      @for (var i = 0; i < Model.Horaires.Count; i++)
+      {
+        var nom = Affichage.Jours[Model.Horaires[i].Jour];
+        <fieldset>
+          <legend>@nom</legend><select asp-for="Horaires[i].Public" aria-label="Public du @nom"><option value="Femmes">Femmes</option><option value="Hommes">Hommes</option><option value="Ferme">Fermé</option></select><select asp-for="Horaires[i].Ouvre" asp-items="heures" aria-label="Ouverture du @nom"></select><select asp-for="Horaires[i].Ferme" asp-items="heures" aria-label="Fermeture du @nom"></select><input type="hidden" asp-for="Horaires[i].Jour">
+          <span asp-validation-for="Horaires[i].Ferme"></span>
+        </fieldset>
+      }
+    </div>
+  </section>
+  <section class="bloc"><h2>Coordonnées</h2>
+    <div class="grille-champs">
+      <div class="champ"><label asp-for="Telephone"></label><input asp-for="Telephone" type="tel"><span asp-validation-for="Telephone"></span></div>
+      <div class="champ"><label asp-for="Adresse"></label><input asp-for="Adresse"><span asp-validation-for="Adresse"></span></div>
+    </div>
+  </section>
+  <button class="bouton bouton-plein" type="submit">Enregistrer les réglages</button>
+</form>
+<section class="bloc zone-demo"><h2>Formules et activités</h2><p>Ajoutez une durée d'abonnement ou une activité, et choisissez les activités comprises dans chaque type.</p><div class="actions"><a class="bouton bouton-filet" asp-controller="TypesAbonnement" asp-action="Index">Types d'abonnement</a><a class="bouton bouton-filet" asp-controller="Activites" asp-action="Index">Activités</a></div></section>

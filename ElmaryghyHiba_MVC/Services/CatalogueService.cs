@@ -30,7 +30,7 @@ namespace ElmaryghyHiba_MVC.Services
             var libelle = model.Libelle.Trim();
             if (await _context.TypesAbonnement.AnyAsync(t => t.Libelle == libelle && t.Id != model.Id))
             {
-                return ResultatOperation.Echec("Un type d'abonnement porte déjà ce nom.");
+                return ResultatOperation.Echec("Un type d'abonnement porte déjà ce nom.", nameof(model.Libelle));
             }
 
             TypeAbonnement? type;
@@ -46,6 +46,13 @@ namespace ElmaryghyHiba_MVC.Services
                 {
                     return ResultatOperation.Echec("Type d'abonnement introuvable.");
                 }
+            }
+
+            if (type.DureeMois == 1 && model.DureeMois != 1
+                && !await _context.TypesAbonnement.AnyAsync(t => t.DureeMois == 1 && t.Id != model.Id))
+            {
+                return ResultatOperation.Echec("Gardez au moins un type d'un mois : le site affiche son prix.",
+                    nameof(model.DureeMois));
             }
 
             type.Libelle = libelle;
@@ -82,6 +89,12 @@ namespace ElmaryghyHiba_MVC.Services
                     "Ce type est utilisé par des abonnements : il ne peut pas être supprimé.");
             }
 
+            // Le site affiche partout le prix d'un mois
+            if (type.DureeMois == 1 && !await _context.TypesAbonnement.AnyAsync(t => t.DureeMois == 1 && t.Id != id))
+            {
+                return ResultatOperation.Echec("Gardez au moins un type d'un mois : le site affiche son prix.");
+            }
+
             _context.TypesAbonnement.Remove(type);
             await _context.SaveChangesAsync();
             return ResultatOperation.Ok("Type d'abonnement supprimé.");
@@ -101,7 +114,7 @@ namespace ElmaryghyHiba_MVC.Services
             var nom = model.Nom.Trim();
             if (await _context.Activites.AnyAsync(a => a.Nom == nom && a.Id != model.Id))
             {
-                return ResultatOperation.Echec("Une activité porte déjà ce nom.");
+                return ResultatOperation.Echec("Une activité porte déjà ce nom.", nameof(model.Nom));
             }
 
             Activite? activite;
