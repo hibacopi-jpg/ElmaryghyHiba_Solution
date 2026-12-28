@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using ElmaryghyHiba_MVC.Entities;
 using ElmaryghyHiba_MVC.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -5,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ElmaryghyHiba_MVC.Data
 {
-    public class GymDbContext : IdentityDbContext<Utilisateur>
+    public class GymDbContext : IdentityDbContext<Utilisateur>, IDataProtectionKeyContext
     {
         public GymDbContext(DbContextOptions<GymDbContext> options) : base(options)
         {
@@ -22,6 +23,9 @@ namespace ElmaryghyHiba_MVC.Data
         public DbSet<TypeAbonnementActivite> TypesAbonnementActivites { get; set; }
         public DbSet<ParametresSalle> ParametresSalle { get; set; }
         public DbSet<HoraireJour> Horaires { get; set; }
+
+        /// <summary>Clés qui chiffrent les cookies et les QR Codes (gérées par ASP.NET Core).</summary>
+        public DbSet<DataProtectionKey> DataProtectionKeys { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -103,6 +107,14 @@ namespace ElmaryghyHiba_MVC.Data
                 .OnDelete(DeleteBehavior.Restrict);
 
             // Enums stockés en texte (lisibles dans la base)
+            modelBuilder.Entity<Adherent>().Property(a => a.Genre).HasConversion<string>().HasMaxLength(10);
+            // Valeurs par défaut pour les lignes créées avant l'ajout de ces colonnes
+            modelBuilder.Entity<Abonnement>().Property(a => a.Formule).HasConversion<string>().HasMaxLength(20)
+                .HasDefaultValue(Formule.Musculation).HasSentinel(Formule.Musculation);
+            modelBuilder.Entity<Paiement>().Property(p => p.Type).HasConversion<string>().HasMaxLength(20)
+                .HasDefaultValue(TypePaiement.Abonnement).HasSentinel(TypePaiement.Abonnement);
+            modelBuilder.Entity<Paiement>().Property(p => p.MotifAnnulation).HasMaxLength(200);
+            modelBuilder.Entity<Acces>().Property(a => a.CodeInconnu).HasMaxLength(60);
             modelBuilder.Entity<Abonnement>().Property(a => a.Statut).HasConversion<string>();
             modelBuilder.Entity<Paiement>().Property(p => p.Statut).HasConversion<string>();
             modelBuilder.Entity<Paiement>().Property(p => p.ModePaiement).HasConversion<string>();

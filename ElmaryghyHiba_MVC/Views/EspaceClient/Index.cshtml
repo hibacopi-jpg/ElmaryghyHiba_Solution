@@ -71,7 +71,7 @@ else
                 {
                     <tr>
                         <td>@HeureMaroc.DepuisUtc(p.DatePaiement).ToString("dd/MM/yyyy")</td>
-                        <td>@p.PeriodeDebut.ToString("dd/MM/yyyy") - @p.PeriodeFin.ToString("dd/MM/yyyy")</td>
+                        <td>@p.PeriodeDebut?.ToString("dd/MM/yyyy") - @p.PeriodeFin?.ToString("dd/MM/yyyy")</td>
                         <td>@p.Montant.ToString("N2") DH</td>
                         <td>@p.ModePaiement.Texte()</td>
                         <td>@p.Statut.Texte()</td>

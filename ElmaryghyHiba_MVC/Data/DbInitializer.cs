@@ -20,7 +20,7 @@ namespace ElmaryghyHiba_MVC.Data
 
             await AjouterCatalogueAsync(context);
             await AjouterReglagesAsync(context);
-            await AjouterRolesEtGerantAsync(services);
+            await AjouterRolesEtGerantAsync(services); // avant la démonstration, qui utilise les rôles
         }
 
         // Le compte gérant est lu dans appsettings.Development.json (section CompteGerant)

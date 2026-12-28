@@ -1,5 +1,7 @@
 using ElmaryghyHiba_MVC.Data;
 using ElmaryghyHiba_MVC.Entities;
+using ElmaryghyHiba_MVC.Models;
+using ElmaryghyHiba_MVC.Services;
 using ElmaryghyHiba_MVC.ViewModels;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -20,52 +22,57 @@ namespace ElmaryghyHiba_MVC.Controllers
         }
 
         [HttpGet]
-        public IActionResult Login(string? returnUrl) =>
-            User.Identity!.IsAuthenticated
-                ? RedirectToAction("Index", "Home")
+        public IActionResult Connexion(string? returnUrl) =>
+            User.IsInRole(Roles.Gerant) || User.IsInRole(Roles.Adherent)
+                ? OuvrirEspace(User.IsInRole(Roles.Gerant))
                 : View(new LoginViewModel { ReturnUrl = returnUrl });
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Login(LoginViewModel model)
+        public async Task<IActionResult> Connexion(LoginViewModel model)
         {
             if (!ModelState.IsValid)
             {
                 return View(model);
             }
 
-            // Le compte est bloqué quelques minutes après 5 mots de passe faux
-            var resultat = await _connexion.PasswordSignInAsync(
-                model.Identifiant.Trim(), model.MotDePasse, model.ResterConnecte, lockoutOnFailure: true);
+            // Le gérant se connecte avec son e-mail, l'adhérent avec son téléphone
+            var identifiant = model.Identifiant.Trim();
+            var nom = identifiant.Contains('@') ? identifiant : Affichage.NormaliserTelephone(identifiant);
+            var utilisateur = await _connexion.UserManager.FindByNameAsync(nom);
 
+            // Le compte est bloqué quelques minutes après 5 mots de passe faux
+            var resultat = utilisateur == null
+                ? Microsoft.AspNetCore.Identity.SignInResult.Failed
+                : await _connexion.CheckPasswordSignInAsync(utilisateur, model.MotDePasse, lockoutOnFailure: true);
             if (!resultat.Succeeded)
             {
                 ModelState.AddModelError(string.Empty, resultat.IsLockedOut
-                    ? "Trop d'essais. Compte bloqué quelques minutes."
+                    ? "Trop d'essais. Ce compte est bloqué quelques minutes."
                     : "Identifiant ou mot de passe incorrect.");
                 return View(model);
             }
 
-            var nom = model.Identifiant.Trim();
-            if (await _context.Adherents.AnyAsync(a => a.Utilisateur!.UserName == nom && !a.EstActif))
+            if (await _context.Adherents.AnyAsync(a => a.UtilisateurId == utilisateur!.Id && !a.EstActif))
             {
-                await _connexion.SignOutAsync();
-                ModelState.AddModelError(string.Empty, "Votre fiche est désactivée. Contactez le gérant.");
+                ModelState.AddModelError(string.Empty, "Ce compte est désactivé. Contactez la salle.");
                 return View(model);
             }
+
+            await _connexion.SignInAsync(utilisateur!, isPersistent: false);
 
             // Url.IsLocalUrl évite d'être redirigé vers un site externe
             return Url.IsLocalUrl(model.ReturnUrl)
                 ? Redirect(model.ReturnUrl!)
-                : RedirectToAction("Index", "Home");
+                : OuvrirEspace(await _connexion.UserManager.IsInRoleAsync(utilisateur!, Roles.Gerant));
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Logout()
+        public async Task<IActionResult> Deconnexion()
         {
             await _connexion.SignOutAsync();
-            return RedirectToAction(nameof(Login));
+            return RedirectToAction(nameof(Connexion));
         }
 
         // Page affichée quand le rôle ne permet pas d'ouvrir la page (test T6)
@@ -75,5 +82,9 @@ namespace ElmaryghyHiba_MVC.Controllers
             Response.StatusCode = StatusCodes.Status403Forbidden;
             return View();
         }
+
+        // Redirection selon le rôle
+        private IActionResult OuvrirEspace(bool estGerant) =>
+            RedirectToAction("Index", estGerant ? "Dashboard" : "EspaceClient");
     }
 }

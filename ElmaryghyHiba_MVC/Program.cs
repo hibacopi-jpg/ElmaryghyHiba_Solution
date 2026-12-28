@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using ElmaryghyHiba_MVC.Data;
 using ElmaryghyHiba_MVC.Entities;
 using ElmaryghyHiba_MVC.Services;
@@ -31,9 +32,18 @@ builder.Services.AddIdentity<Utilisateur, IdentityRole>(options =>
     .AddErrorDescriber<ErreursIdentityFrancais>()
     .AddDefaultTokenProviders();
 
+// Les clés de chiffrement sont gardées dans la base : les QR Codes restent lisibles après un redémarrage
+var protection = builder.Services.AddDataProtection()
+    .SetApplicationName("GymManager")
+    .PersistKeysToDbContext<GymDbContext>();
+if (OperatingSystem.IsWindows())
+{
+    protection.ProtectKeysWithDpapi(); // les clés elles-mêmes sont chiffrées par le compte Windows
+}
+
 builder.Services.ConfigureApplicationCookie(options =>
 {
-    options.LoginPath = "/Account/Login";
+    options.LoginPath = "/Account/Connexion";
     options.AccessDeniedPath = "/Account/AccesRefuse";
     options.ExpireTimeSpan = TimeSpan.FromHours(8);
 });
@@ -57,10 +67,7 @@ if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
     await DbInitializer.InitialiserAsync(scope.ServiceProvider);
-    if (args.Contains("--demo"))
-    {
-        await DonneesDemo.AjouterAsync(scope.ServiceProvider);
-    }
+    await DonneesDemo.AjouterAsync(scope.ServiceProvider);
 }
 
 // ---------- Pipeline HTTP ----------

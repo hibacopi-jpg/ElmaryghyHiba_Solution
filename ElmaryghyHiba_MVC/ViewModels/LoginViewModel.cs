@@ -4,18 +4,16 @@ namespace ElmaryghyHiba_MVC.ViewModels
 {
     public class LoginViewModel
     {
-        [Required(ErrorMessage = "Saisissez votre téléphone ou votre e-mail.")]
-        [Display(Name = "Téléphone (adhérent) ou e-mail (gérant)")]
+        [Required(ErrorMessage = "Écrivez votre téléphone ou votre e-mail.")]
+        [Display(Name = "Téléphone ou e-mail")]
         public string Identifiant { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Saisissez votre mot de passe.")]
+        [Required(ErrorMessage = "Écrivez votre mot de passe.")]
         [DataType(DataType.Password)]
         [Display(Name = "Mot de passe")]
         public string MotDePasse { get; set; } = string.Empty;
 
-        [Display(Name = "Rester connecté")]
-        public bool ResterConnecte { get; set; }
-
+        /// <summary>Page demandée avant la connexion.</summary>
         public string? ReturnUrl { get; set; }
     }
 }

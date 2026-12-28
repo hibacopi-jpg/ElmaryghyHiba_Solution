@@ -77,6 +77,10 @@ h1, h2, .condense {
 .champ textarea { min-height: 8rem; resize: vertical; }
 .champ [aria-invalid="true"] { border-color: #b3170c; }
 .erreur { color: #b3170c; font-size: .9375rem; font-weight: 600; line-height: 1.35; }
+/* Messages de validation d'ASP.NET Core, au même style que .erreur */
+.field-validation-valid { display: none; }
+.field-validation-error { display: block; color: #b3170c; font-size: .9375rem; font-weight: 600; line-height: 1.35; }
+.champ .input-validation-error { border-color: #b3170c; }
 .aide { color: var(--gris); font-size: .9375rem; line-height: 1.4; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

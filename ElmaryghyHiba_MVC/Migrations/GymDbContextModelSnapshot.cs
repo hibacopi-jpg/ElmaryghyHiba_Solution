@@ -39,6 +39,13 @@ namespace ElmaryghyHiba_MVC.Migrations
                     b.Property<DateTime>("DateFin")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Formule")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("Musculation");
+
                     b.Property<decimal>("Prix")
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
@@ -70,8 +77,15 @@ namespace ElmaryghyHiba_MVC.Migrations
                     b.Property<int?>("AdherentId")
                         .HasColumnType("int");
 
+                    b.Property<string>("CodeInconnu")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
                     b.Property<DateTime>("DateHeure")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool>("EstSimulation")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Motif")
                         .HasColumnType("nvarchar(max)");
@@ -134,6 +148,10 @@ namespace ElmaryghyHiba_MVC.Migrations
                     b.Property<bool>("EstActif")
                         .HasColumnType("bit");
 
+                    b.Property<string>("Genre")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
                     b.Property<string>("Nom")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -190,11 +208,14 @@ namespace ElmaryghyHiba_MVC.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("AbonnementId")
+                    b.Property<int?>("AbonnementId")
                         .HasColumnType("int");
 
                     b.Property<int>("AdherentId")
                         .HasColumnType("int");
+
+                    b.Property<DateTime?>("DateAnnulation")
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime>("DatePaiement")
                         .HasColumnType("datetime2");
@@ -207,15 +228,26 @@ namespace ElmaryghyHiba_MVC.Migrations
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
-                    b.Property<DateTime>("PeriodeDebut")
+                    b.Property<string>("MotifAnnulation")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("PeriodeDebut")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("PeriodeFin")
+                    b.Property<DateTime?>("PeriodeFin")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Statut")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("Abonnement");
 
                     b.HasKey("Id");
 
@@ -433,6 +465,25 @@ namespace ElmaryghyHiba_MVC.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("FriendlyName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Xml")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DataProtectionKeys");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -609,8 +660,7 @@ namespace ElmaryghyHiba_MVC.Migrations
                     b.HasOne("ElmaryghyHiba_MVC.Entities.Abonnement", "Abonnement")
                         .WithMany("Paiements")
                         .HasForeignKey("AbonnementId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("ElmaryghyHiba_MVC.Entities.Adherent", "Adherent")
                         .WithMany("Paiements")

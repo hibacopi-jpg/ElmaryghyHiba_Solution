@@ -1,3 +1,5 @@
+using ElmaryghyHiba_MVC.Models;
+
 namespace ElmaryghyHiba_MVC.Entities
 {
     public class Adherent
@@ -7,6 +9,9 @@ namespace ElmaryghyHiba_MVC.Entities
         public string Prenom { get; set; } = string.Empty;
         public string Telephone { get; set; } = string.Empty;
         public string? Email { get; set; }
+
+        /// <summary>Femme ou homme. Vide seulement pour une fiche créée avant l'ajout de cette colonne.</summary>
+        public Genre? Genre { get; set; }
         public DateTime DateInscription { get; set; } = DateTime.UtcNow;
         public bool EstActif { get; set; } = true;
 

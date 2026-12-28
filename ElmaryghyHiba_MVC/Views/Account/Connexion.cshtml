@@ -1,0 +1,45 @@
+@using ElmaryghyHiba_MVC.Data
+@model LoginViewModel
+@inject IWebHostEnvironment Environnement
+@inject IConfiguration Configuration
+@{
+    ViewData["Title"] = "Connexion | ZONE 7";
+    ViewData["Description"] = "Connexion à l'espace adhérent ou gérant de ZONE 7.";
+    ViewData["SansWhatsApp"] = true;
+    var erreur = ViewData.ModelState[string.Empty]?.Errors.FirstOrDefault()?.ErrorMessage;
+}
+<section class="connexion">
+    <div class="connexion-form">
+      <h1>Connexion</h1>
+      <form class="formulaire" asp-action="Connexion" method="post" data-connexion>
+        <p class="erreur" role="alert" hidden="@(erreur == null)">@erreur</p>
+        @if (TempData["Message"] is string message)
+        {
+          <p role="status"><strong>@message</strong></p>
+        }
+        <input type="hidden" asp-for="ReturnUrl">
+        <div class="champ"><label asp-for="Identifiant"></label><input asp-for="Identifiant" autocomplete="username" autocapitalize="none" spellcheck="false"><span asp-validation-for="Identifiant"></span></div>
+        <div class="champ"><label asp-for="MotDePasse"></label><input asp-for="MotDePasse" autocomplete="current-password"><span asp-validation-for="MotDePasse"></span></div>
+        <button class="bouton bouton-noir" type="submit">Se connecter</button>
+      </form>
+      @if (Environnement.IsDevelopment())
+      {
+        @* Affiché seulement pendant le développement, jamais sur un site publié *@
+        var gerant = Configuration["CompteGerant:Email"];
+        var motDePasse = Configuration["CompteGerant:MotDePasse"];
+      <div class="demo">
+        <p>Comptes de démonstration</p>
+        <ul>
+          <li><span>Gérant&nbsp;: @gerant / @motDePasse</span><button type="button" data-id="@gerant" data-mdp="@motDePasse">Remplir</button></li>
+          <li><span>Adhérent&nbsp;: @DonneesDemo.TelephoneDemo / @DonneesDemo.MotDePasseDemo</span><button type="button" data-id="@DonneesDemo.TelephoneDemo" data-mdp="@DonneesDemo.MotDePasseDemo">Remplir</button></li>
+        </ul>
+      </div>
+      }
+    </div>
+    <div class="connexion-sept" aria-hidden="true"><div class="sept-photo"><img src="/images/halteres-rangee.webp" srcset="/images/halteres-rangee-640.webp 640w, /images/halteres-rangee.webp 1600w" sizes="26rem" width="1600" height="1067" alt="" loading="lazy"></div></div>
+  </section>
+
+@section Scripts {
+  <script src="~/lib/jquery/dist/jquery.min.js"></script>
+  <partial name="_ValidationScriptsPartial" />
+}

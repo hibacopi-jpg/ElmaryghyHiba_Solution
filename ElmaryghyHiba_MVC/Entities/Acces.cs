@@ -1,4 +1,4 @@
-﻿using ElmaryghyHiba_MVC.Models;
+using ElmaryghyHiba_MVC.Models;
 
 namespace ElmaryghyHiba_MVC.Entities
 {
@@ -12,6 +12,12 @@ namespace ElmaryghyHiba_MVC.Entities
         public DateTime DateHeure { get; set; } = DateTime.UtcNow;
         public ResultatControle Resultat { get; set; }
         public string? Motif { get; set; }
-        public string TypeControle { get; set; } = "QR";
+        public string TypeControle { get; set; } = TypesControle.Qr;
+
+        /// <summary>Code lu, gardé seulement s'il est inconnu. Un vrai code n'est jamais écrit en clair.</summary>
+        public string? CodeInconnu { get; set; }
+
+        /// <summary>Vrai pour un essai fait avec les outils de démonstration du scanner.</summary>
+        public bool EstSimulation { get; set; }
     }
 }

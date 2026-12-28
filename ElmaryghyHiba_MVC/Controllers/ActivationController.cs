@@ -136,7 +136,7 @@ namespace ElmaryghyHiba_MVC.Controllers
                 {
                     TempData.Remove(OtpVerifie);
                     TempData["Message"] = resultat.Message;
-                    return RedirectToAction("Login", "Account");
+                    return RedirectToAction("Connexion", "Account");
                 }
                 ModelState.AddModelError(string.Empty, resultat.Message);
             }

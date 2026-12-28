@@ -36,6 +36,15 @@ namespace ElmaryghyHiba_MVC.Services
         /// <summary>0612345678 → « 212612345678 », la forme demandée par WhatsApp.</summary>
         public static string TelephoneInternational(string t) => t.StartsWith('0') ? "212" + t[1..] : t;
 
+        /// <summary>« +212 6 12 34 56 78 » ou « 06.12.34.56.78 » → « 0612345678 ».</summary>
+        public static string NormaliserTelephone(string? t)
+        {
+            var n = new string((t ?? "").Where(c => !" .-()\u00A0\t".Contains(c)).ToArray());
+            if (n.StartsWith("+212")) return "0" + n[4..];
+            if (n.StartsWith("00212")) return "0" + n[5..];
+            return n.Length == 12 && n.StartsWith("212") ? "0" + n[3..] : n;
+        }
+
         public static string Heure(int h) => h == 24 ? "minuit" : h + "\u00A0h";
 
         public static string Plage(HoraireJour h) =>

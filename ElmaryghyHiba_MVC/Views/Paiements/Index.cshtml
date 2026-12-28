@@ -50,8 +50,8 @@ else
                     <tr>
                         <td>@HeureMaroc.DepuisUtc(p.DatePaiement).ToString("dd/MM/yyyy")</td>
                         <td><a asp-controller="Adherents" asp-action="Details" asp-route-id="@p.AdherentId">@p.Adherent!.Prenom @p.Adherent.Nom</a></td>
-                        <td>@p.Abonnement!.TypeAbonnement!.Libelle</td>
-                        <td>@p.PeriodeDebut.ToString("dd/MM/yyyy") - @p.PeriodeFin.ToString("dd/MM/yyyy")</td>
+                        <td>@p.Abonnement?.TypeAbonnement?.Libelle ?? "Inscription"</td>
+                        <td>@p.PeriodeDebut?.ToString("dd/MM/yyyy") - @p.PeriodeFin?.ToString("dd/MM/yyyy")</td>
                         <td>@p.Montant.ToString("N2") DH</td>
                         <td>@p.ModePaiement.Texte()</td>
                         <td><span class="badge @(p.Statut == StatutPaiement.Valide ? "bg-success" : "bg-secondary")">@p.Statut.Texte()</span></td>

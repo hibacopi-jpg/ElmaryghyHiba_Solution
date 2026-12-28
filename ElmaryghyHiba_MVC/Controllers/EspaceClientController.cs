@@ -76,7 +76,7 @@ namespace ElmaryghyHiba_MVC.Controllers
         {
             await _connexion.SignOutAsync();
             TempData["Erreur"] = "Votre fiche est désactivée. Contactez le gérant.";
-            return RedirectToAction("Login", "Account");
+            return RedirectToAction("Connexion", "Account");
         }
     }
 }

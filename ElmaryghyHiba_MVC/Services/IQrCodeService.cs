@@ -5,6 +5,12 @@ namespace ElmaryghyHiba_MVC.Services
         /// <summary>Jeton aléatoire de 256 bits (RG12 en demande au moins 128).</summary>
         string GenererJeton();
 
+        /// <summary>Code personnel « Z7-XXXXXXX-... » de 140 bits, lisible par une personne (RG12).</summary>
+        string GenererCode();
+
+        /// <summary>Accepte un code recopié à la main : minuscules et espaces sont corrigés.</summary>
+        string NormaliserCode(string? code);
+
         /// <summary>Empreinte SHA-256 : on peut vérifier un jeton, mais pas le retrouver.</summary>
         string Hacher(string jeton);
 

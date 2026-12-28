@@ -112,7 +112,7 @@ namespace ElmaryghyHiba_MVC.Services
             }
 
             paiement.Statut = StatutPaiement.Annule;
-            paiement.Abonnement!.RecalculerStatut();
+            paiement.Abonnement?.RecalculerStatut();
 
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
@@ -169,9 +169,9 @@ namespace ElmaryghyHiba_MVC.Services
                     HeureMaroc.DepuisUtc(p.DatePaiement).ToString("dd/MM/yyyy HH:mm"),
                     Proteger($"{p.Adherent!.Prenom} {p.Adherent.Nom}"),
                     p.Adherent.Telephone,
-                    Proteger(p.Abonnement!.TypeAbonnement!.Libelle),
-                    p.PeriodeDebut.ToString("dd/MM/yyyy"),
-                    p.PeriodeFin.ToString("dd/MM/yyyy"),
+                    Proteger(p.Abonnement?.TypeAbonnement?.Libelle ?? "Inscription"),
+                    p.PeriodeDebut?.ToString("dd/MM/yyyy"),
+                    p.PeriodeFin?.ToString("dd/MM/yyyy"),
                     p.Montant.ToString("0.00"),
                     p.ModePaiement.Texte(),
                     p.Statut.Texte()).Append("\r\n");

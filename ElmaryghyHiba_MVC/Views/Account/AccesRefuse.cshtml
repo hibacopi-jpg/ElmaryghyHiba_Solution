@@ -1,7 +1,12 @@
-@{ ViewData["Title"] = "Accès interdit"; }
-
-<div class="alert alert-danger">
-    <h2 class="alert-heading">Accès interdit</h2>
-    <p class="mb-0">Votre compte n'a pas le droit d'ouvrir cette page.</p>
-</div>
-<a asp-controller="Home" asp-action="Index" class="btn btn-primary">Retour à mon espace</a>
+@{
+    ViewData["Title"] = "Accès refusé | ZONE 7";
+    ViewData["Description"] = "Cette page est réservée.";
+    ViewData["SansWhatsApp"] = true;
+}
+<section class="tete">
+    <h1>Accès refusé</h1>
+  </section>
+  <section class="section texte">
+    <p class="chapo">Votre compte n’a pas le droit d’ouvrir cette page.</p>
+    <div class="boutons"><a class="bouton bouton-noir" asp-action="Connexion">Retour à mon espace</a></div>
+  </section>

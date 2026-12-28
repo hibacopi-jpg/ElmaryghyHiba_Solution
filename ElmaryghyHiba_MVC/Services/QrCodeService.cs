@@ -24,6 +24,16 @@ namespace ElmaryghyHiba_MVC.Services
 
         public string GenererJeton() => WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
 
+        public string GenererCode()
+        {
+            // 28 caractères parmi 32 (sans 0, 1, I ni O, faciles à confondre) : 28 x 5 = 140 bits de hasard
+            var hasard = RandomNumberGenerator.GetString("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", 28);
+            return "Z7-" + string.Join('-', hasard.Chunk(7).Select(groupe => new string(groupe)));
+        }
+
+        public string NormaliserCode(string? code) =>
+            new string((code ?? "").Where(c => !char.IsWhiteSpace(c)).ToArray()).ToUpperInvariant();
+
         public string Hacher(string jeton) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(jeton)));
 
         public string GenererImage(string contenu)
@@ -37,7 +47,7 @@ namespace ElmaryghyHiba_MVC.Services
         {
             await MarquerRevoquesAsync(adherentId);
 
-            var jeton = GenererJeton();
+            var jeton = GenererCode();
             _context.QrCodes.Add(new QrCodePersonnel
             {
                 AdherentId = adherentId,

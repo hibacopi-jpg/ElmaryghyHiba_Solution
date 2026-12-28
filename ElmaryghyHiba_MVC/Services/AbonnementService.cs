@@ -18,6 +18,14 @@ namespace ElmaryghyHiba_MVC.Services
 
         public int JoursProcheExpiration { get; }
 
+        /// <summary>
+        /// Prix = prix du type (sauf taekwondo seul) + taekwondo x nombre de mois (sauf musculation).
+        /// Exemple : trimestriel complet = 600 + 150 x 3 = 1050 DH.
+        /// </summary>
+        public static decimal CalculerPrix(TypeAbonnement type, Formule formule, decimal tarifTaekwondo) =>
+            (formule == Formule.Taekwondo ? 0 : type.PrixDefaut)
+            + (formule == Formule.Musculation ? 0 : tarifTaekwondo * type.DureeMois);
+
         public Task<List<Abonnement>> ListerAsync(string? filtre = null, string? recherche = null)
         {
             var jour = HeureMaroc.Aujourdhui;

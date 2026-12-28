@@ -19,12 +19,12 @@ namespace ElmaryghyHiba_MVC.Services
         public async Task<Acces> ControlerParQrAsync(string jeton)
         {
             // La base ne contient que l'empreinte du jeton : on compare donc les empreintes
-            var hash = _qrCodes.Hacher(jeton.Trim());
+            var hash = _qrCodes.Hacher(_qrCodes.NormaliserCode(jeton));
             var qr = await _context.QrCodes.AsNoTracking().FirstOrDefaultAsync(q => q.JetonHash == hash);
 
             if (qr == null || qr.EstRevoque)
             {
-                return await EnregistrerAsync(qr?.AdherentId, MotifsRefus.QrInconnuOuRevoque, TypesControle.Qr);
+                return await EnregistrerAsync(qr?.AdherentId, MotifsRefus.QrInconnu, TypesControle.Qr);
             }
 
             var motif = await ChercherMotifRefusAsync(qr.AdherentId);

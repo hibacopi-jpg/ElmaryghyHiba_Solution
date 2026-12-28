@@ -12,6 +12,7 @@ namespace ElmaryghyHiba_MVC.Entities
         public int TypeAbonnementId { get; set; }
         public TypeAbonnement? TypeAbonnement { get; set; }
 
+        public Formule Formule { get; set; }
         public DateTime DateDebut { get; set; }
         public DateTime DateFin { get; set; }
         public decimal Prix { get; set; }
