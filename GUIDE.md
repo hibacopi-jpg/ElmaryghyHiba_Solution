@@ -1,20 +1,27 @@
-# Guide de GymManager
+# Guide du projet ZONE 7
 
 Projet de fin de module .NET - Hiba Elmaryghy, EMSI, 4IIR - Formateur : Said Wahid
 
-GymManager remplace le cahier papier d'une petite salle de sport. Le gérant gère les adhérents, les abonnements, les paiements et l'entrée. L'adhérent a un petit espace sur son téléphone.
+ZONE 7 est une salle de sport. Le projet contient trois parties :
+
+- le **site public** : activités, horaires, tarifs, contact ;
+- l'**espace gérant** : adhérents, abonnements, paiements, scanner, paramètres ;
+- l'**espace adhérent** : son QR Code, son abonnement, ses paiements, ses entrées.
+
+Toutes les données sont dans SQL Server. Rien n'est gardé dans le navigateur.
 
 ## Sommaire
 
 1. [Lancer le projet](#1-lancer-le-projet)
-2. [L'architecture MVC](#2-larchitecture-mvc)
-3. [Les fichiers importants](#3-les-fichiers-importants)
-4. [Le parcours d'une requête](#4-le-parcours-dune-requête)
-5. [Les tables et les relations](#5-les-tables-et-les-relations)
-6. [La règle RG09 et les QR Codes](#6-la-règle-rg09-et-les-qr-codes)
-7. [Démonstration de 5 minutes](#7-démonstration-de-5-minutes)
-8. [15 questions du formateur](#8-15-questions-du-formateur)
-9. [Ce qui est fait, ce qui ne l'est pas](#9-ce-qui-est-fait-ce-qui-ne-lest-pas)
+2. [Les comptes de démonstration](#2-les-comptes-de-démonstration)
+3. [Les dossiers](#3-les-dossiers)
+4. [Les fichiers importants](#4-les-fichiers-importants)
+5. [Le parcours d'une requête : un scan](#5-le-parcours-dune-requête--un-scan)
+6. [Les tables et les relations](#6-les-tables-et-les-relations)
+7. [La règle d'accès](#7-la-règle-daccès)
+8. [Démonstration de 5 minutes](#8-démonstration-de-5-minutes)
+9. [15 questions du formateur](#9-15-questions-du-formateur)
+10. [Tests, limites et choix](#10-tests-limites-et-choix)
 
 ---
 
@@ -23,28 +30,22 @@ GymManager remplace le cahier papier d'une petite salle de sport. Le gérant gè
 ### Avec Visual Studio
 
 1. Ouvrez `ElmaryghyHiba_Solution.slnx`.
-2. En haut, à côté du bouton vert, choisissez un profil :
-   - **https** : lance l'application avec vos données.
-   - **demo** : fait la même chose et ajoute 6 adhérents fictifs. C'est le profil conseillé pour la présentation.
+2. À côté du bouton vert, choisissez le profil **https**.
 3. Appuyez sur **F5**.
 
 ### Avec un terminal
 
-Placez-vous dans le dossier `ElmaryghyHiba_MVC`, puis tapez l'une des deux commandes :
+Dans le dossier `ElmaryghyHiba_MVC` :
 
 ```powershell
 dotnet run --launch-profile https
 ```
 
-```powershell
-dotnet run --launch-profile demo
-```
-
 L'adresse est `https://localhost:7223`.
 
-### Et les migrations ?
+### Et la base ?
 
-Vous n'avez rien à faire. Au démarrage, l'application applique elle-même les migrations manquantes, sans effacer vos données.
+Au démarrage, l'application applique elle-même les migrations manquantes. Elle ajoute les données de démonstration seulement si les tables sont vides. Vos données ne sont jamais effacées.
 
 Pour montrer la commande au formateur, dans la Console du Gestionnaire de package :
 
@@ -52,209 +53,178 @@ Pour montrer la commande au formateur, dans la Console du Gestionnaire de packag
 Update-Database
 ```
 
-### Comptes de test
+---
 
-| Qui | Identifiant | Mot de passe | Disponible |
-|---|---|---|---|
-| Gérant | `gerant@gymmanager.ma` | `Gerant2026` | toujours |
-| Yassine (accès autorisé) | `0600000001` | `Demo2026` | profil demo |
-| Salma (abonnement expiré) | `0600000002` | `Demo2026` | profil demo |
-| Omar (paiement requis) | `0600000003` | `Demo2026` | profil demo |
+## 2. Les comptes de démonstration
 
-Le profil demo ajoute aussi trois adhérents sans compte : Nadia (expire bientôt), Karim (suspendu) et Imane (désactivée).
+| Qui | Identifiant | Mot de passe |
+|---|---|---|
+| Gérant | `gerant@zone7.ma` | `Zone7@2026` |
+| Youssef Benali, abonnement actif | `0612345678` | `Membre@2026` |
+| Abdelilah Mansouri, abonnement expiré | `0660851327` | `Membre@2026` |
+| Amine El Fassi, paiement en attente | `0667284155` | `Membre@2026` |
+| Loubna Hajji, abonnement suspendu | `0618427390` | `Membre@2026` |
 
-> Les adhérents de démo sont ajoutés dans votre base et y restent. Leurs dates sont calculées le jour de l'ajout. Lancez donc le profil demo pour la première fois **le jour de la présentation ou la veille**.
+Le gérant se connecte avec son e-mail, l'adhérent avec son téléphone. Ce sont des personnes fictives. Changez ces mots de passe pour une vraie salle.
 
-Ces mots de passe servent seulement aux tests. Il faut les changer pour une vraie salle.
+> Les dates de démonstration ont été calculées le 28 décembre 2026. Avec le temps, des abonnements expirent. Avant une présentation, regardez le badge des adhérents que vous allez montrer.
 
 ---
 
-## 2. L'architecture MVC
+## 3. Les dossiers
 
-Imaginez un restaurant :
-
-- la **Vue** est la salle : ce que le client voit ;
-- le **Contrôleur** est le serveur : il prend la commande et rapporte le plat ;
-- le **Service** est le cuisinier : il connaît les recettes, donc les règles ;
-- la **base de données** est le garde-manger.
+Imaginez un restaurant : la **Vue** est la salle, le **Contrôleur** est le serveur, le **Service** est le cuisinier et la **base** est le garde-manger.
 
 | Dossier | Rôle simple |
 |---|---|
-| `Controllers` | Reçoit le clic et choisit la page à afficher |
-| `Services` | Applique les règles de gestion (RG01 à RG15) |
+| `Controllers` | Reçoit le clic et choisit la réponse |
+| `Services` | Applique les règles : prix, dates, accès |
 | `Entities` | Une classe = une table de la base |
-| `Data` | Le lien entre le code C# et SQL Server |
+| `Data` | Le lien entre C# et SQL Server, et les données de départ |
 | `Migrations` | L'histoire des changements de la base |
-| `ViewModels` | Les données d'un formulaire, avec leurs contrôles de saisie |
-| `Models` | Les listes de valeurs fixes (statuts, rôles, motifs) |
-| `Views` | Les pages affichées (Razor + Bootstrap) |
-| `wwwroot` | Les fichiers CSS et JavaScript |
+| `ViewModels` | Les données d'une page ou d'un formulaire, avec leurs contrôles |
+| `Models` | Les listes de valeurs fixes : statuts, rôles, motifs de refus |
+| `Views` | Les pages (Razor) |
+| `wwwroot` | CSS, JavaScript, images, police |
 
 ---
 
-## 3. Les fichiers importants
+## 4. Les fichiers importants
 
-### Démarrage et données
-
-- **`Program.cs`** : le point de départ. Il déclare les services, règle la connexion des utilisateurs et démarre le site.
-- **`Data/GymDbContext.cs`** : la liste des tables et leurs relations. C'est ici qu'on dit que le téléphone est unique.
-- **`Data/DbInitializer.cs`** : applique les migrations, puis ajoute les 4 types, les 3 activités, les rôles et le compte gérant s'ils manquent.
-- **`Data/DonneesDemo.cs`** : les 6 adhérents fictifs du profil demo.
-
-### Entités
-
-- **`Entities/Abonnement.cs`** : la table des abonnements. Elle contient aussi de petites méthodes : est-il expiré ? est-il payé aujourd'hui ?
-- **`Entities/Paiement.cs`** : la table des paiements. La méthode `Couvre` dit si un jour est payé.
-- **`Entities/Utilisateur.cs`** : le compte de connexion. Un adhérent n'en a un qu'après l'activation.
-
-### Services
-
-- **`Services/AdherentService.cs`** : ajoute, modifie, recherche et désactive. Si le téléphone change, le compte de connexion change aussi.
-- **`Services/CatalogueService.cs`** : gère les types d'abonnement et les activités, avec leur lien N-N.
-- **`Services/AbonnementService.cs`** : propose la date de fin et le prix, et refuse deux abonnements sur la même période.
-- **`Services/PaiementService.cs`** : enregistre ou annule un paiement et met à jour l'abonnement. Il trouve aussi les impayés et crée le fichier CSV.
-- **`Services/AccesService.cs`** : le cœur du projet. Il applique la règle RG09 et enregistre chaque contrôle.
-- **`Services/QrCodeService.cs`** : crée les jetons secrets et dessine les QR Codes.
-- **`Services/ActivationService.cs`** : crée le lien de 48 heures, puis le compte du client.
-- **`Services/IOtpService.cs`** et **`OtpSimuleService.cs`** : le code à 6 chiffres. La version actuelle l'affiche à l'écran au lieu d'envoyer un SMS.
-- **`Services/HeureMaroc.cs`** : la base garde l'heure universelle (UTC), et ce fichier la convertit à l'heure du Maroc.
-
-### Contrôleurs
-
-- **`AccountController`** : connexion, déconnexion et page « Accès interdit ».
-- **`AdherentsController`, `AbonnementsController`, `PaiementsController`, `TypesAbonnementController`, `ActivitesController`** : les pages de gestion, réservées au gérant.
-- **`AccesController`** : scan, contrôle manuel et historique.
-- **`DashboardController`** : le tableau de bord.
-- **`ActivationController`** : les 3 étapes d'activation du compte.
-- **`EspaceClientController`** : l'espace de l'adhérent, en lecture seule.
-
-### JavaScript
-
-- **`wwwroot/js/scan.js`** : ouvre la caméra et envoie le jeton au serveur.
-- **`wwwroot/js/abonnement.js`** : remplit la date de fin et le prix quand on choisit un type.
-- **`wwwroot/js/dashboard.js`** : dessine les 3 graphiques.
+| Fichier | À quoi il sert |
+|---|---|
+| `Program.cs` | Démarre l'application et déclare les services |
+| `appsettings.json` | Contient la chaîne de connexion `GymManagerConnection` |
+| `Data/GymDbContext.cs` | Liste les tables et les relations |
+| `Data/DbInitializer.cs` | Ajoute rôles, compte gérant, tarifs et horaires s'ils manquent |
+| `Data/DonneesDemo.cs` | Ajoute les 30 adhérents fictifs |
+| `Services/AccesService.cs` | Décide si l'entrée est autorisée |
+| `Services/AbonnementService.cs` | Calcule la date de fin et le prix |
+| `Services/PaiementService.cs` | Enregistre et annule les paiements |
+| `Services/QrCodeService.cs` | Crée les QR Codes et protège leur code |
+| `Services/ParametresService.cs` | Lit et modifie horaires, tarifs et contact |
+| `Services/HeureMaroc.cs` | Convertit l'heure de la base en heure du Maroc |
+| `Controllers/GerantController.cs` | Partie commune des contrôleurs du gérant |
+| `Views/Shared/_LayoutPublic.cshtml` | Cadre des pages publiques |
+| `Views/Shared/_LayoutGerant.cshtml` | Cadre de l'espace gérant |
+| `Views/Shared/_LayoutAdherent.cshtml` | Cadre de l'espace adhérent |
+| `wwwroot/js/app.js` | Ouvre les fenêtres et envoie les formulaires sans recharger la page |
+| `wwwroot/js/scanner.js` | Lit le QR Code avec la caméra |
 
 ---
 
-## 4. Le parcours d'une requête
+## 5. Le parcours d'une requête : un scan
 
-Exemple : Omar paie 250 DH.
+Exemple : Youssef présente son QR Code un mardi à 18 h.
 
-1. **Le clic.** Le gérant remplit le formulaire et clique sur « Enregistrer le paiement ». Page : `Views/Paiements/Create.cshtml`.
-2. **Le contrôle dans le navigateur.** Si le montant est vide, un message rouge s'affiche tout de suite.
-3. **L'arrivée au contrôleur.** `PaiementsController.Create` reçoit les données. `[Authorize]` vérifie que c'est le gérant. `[ValidateAntiForgeryToken]` vérifie que le formulaire vient bien de notre site.
-4. **Le deuxième contrôle.** Le serveur vérifie encore les données avec `ModelState.IsValid`, car on ne fait jamais confiance au navigateur.
-5. **Les règles.** `PaiementService.EnregistrerAsync` vérifie que la période payée est dans les dates de l'abonnement.
-6. **L'enregistrement.** Le service ajoute le paiement et passe l'abonnement à « Actif ». Les deux sont dans une **transaction** : tout est enregistré, ou rien.
-7. **La base.** Entity Framework Core transforme le C# en commande SQL `INSERT` et `UPDATE`.
-8. **Le retour.** Le contrôleur renvoie vers la fiche d'Omar, avec un message vert.
+1. **La caméra.** `wwwroot/js/scanner.js` lit le code, par exemple `Z7-...`.
+2. **L'envoi.** Le JavaScript envoie ce code en POST à `/Scanner/Controler`.
+3. **La sécurité.** `[Authorize]` vérifie que c'est le gérant. `[ValidateAntiForgeryToken]` vérifie que la demande vient de notre site.
+4. **Le contrôleur.** `ScannerController.Controler` ne décide rien. Il appelle `AccesService`.
+5. **La recherche.** Le service transforme le code en empreinte et cherche la même dans la table `QrCodes`. Il trouve Youssef.
+6. **La règle.** `ChercherMotifRefus` pose ses questions. Aucun refus : l'accès est autorisé.
+7. **La base.** Une ligne est ajoutée dans la table `Acces`. Entity Framework Core écrit le SQL.
+8. **La réponse.** Le contrôleur renvoie du JSON : autorisé, nom, abonnement. L'écran affiche « Accès autorisé ».
+
+Le navigateur lit et affiche. **C'est toujours le serveur qui décide.**
 
 ---
 
-## 5. Les tables et les relations
+## 6. Les tables et les relations
 
 ```text
  Utilisateur (compte de connexion)
       | 1
       | 0..1
   ADHERENT 1 ------ N ABONNEMENT N ------ 1 TYPEABONNEMENT
-      |                    | 1                    | 1
+      |                    | 0..1                 | 1
       |                    | N                    | N
       | 1 ----------- N PAIEMENT        TYPEABONNEMENTACTIVITE
       |                                           | N
       | 1 -- N ACCES                              | 1
       | 1 -- N QRCODEPERSONNEL                ACTIVITE
       | 1 -- N TOKENACTIVATION
+
+  PARAMETRESSALLE (une ligne)      HORAIREJOUR (une ligne par jour)
 ```
 
-Le projet a 9 tables métier, plus la table des utilisateurs, ce qui fait les 10 tables du cahier des charges. Identity ajoute ses propres tables pour les rôles.
+- **Relation 1-N.** Un adhérent a plusieurs abonnements. Un abonnement appartient à un seul adhérent.
+- **Relation N-N.** Un type d'abonnement contient plusieurs activités, et une activité est dans plusieurs types. La table du milieu est `TypeAbonnementActivite`.
+- **Relation 1 - 0..1.** Un adhérent peut avoir un compte, ou ne pas encore en avoir.
+- **Paiement sans abonnement.** C'est le cas des frais d'inscription.
 
-**Relation 1-N.** Un adhérent peut avoir plusieurs abonnements, mais un abonnement appartient à un seul adhérent.
-
-**Relation N-N.** Le type Annuel inclut Musculation et Cardio. Et Cardio est aussi dans Trimestriel. Il faut donc une table au milieu, `TypeAbonnementActivite`, avec une ligne par lien.
+Identity ajoute ses tables pour les comptes et les rôles. ASP.NET Core ajoute `DataProtectionKeys` pour ses clés de chiffrement.
 
 ---
 
-## 6. La règle RG09 et les QR Codes
+## 7. La règle d'accès
 
-### Les 5 questions du serveur
+Le serveur pose les questions dans cet ordre. Au premier « non », il refuse.
 
-Le serveur pose les questions dans l'ordre. Au premier « non », il refuse.
-
-| | Question | Si la réponse est non |
+| | Question | Motif du refus |
 |---|---|---|
-| 1 | Le QR est-il connu et non révoqué ? | QR inconnu ou révoqué |
+| 1 | Le QR Code est-il connu ? | QR Code inconnu |
 | 2 | L'adhérent est-il actif ? | Adhérent désactivé |
-| 3 | A-t-il un abonnement pour aujourd'hui ? | Aucun abonnement, ou Abonnement expiré |
-| 4 | L'abonnement est-il non suspendu ? | Abonnement suspendu |
-| 5 | Est-il Actif et le jour est-il payé ? | Paiement requis |
+| 3 | L'abonnement est-il en cours, non suspendu et payé ? | Aucun, expiré, suspendu ou paiement requis |
+| 4 | Est-ce son jour ? | Journée réservée aux femmes ou aux hommes |
+| 5 | La salle est-elle ouverte ? | Salle fermée |
 
-Cinq « oui » : l'écran devient vert, **Accès autorisé**. Dans tous les cas, le contrôle est enregistré.
+Exemple : Youssef vient un lundi. Questions 1 à 3 : oui. Question 4 : non, le lundi est réservé aux femmes. Il est refusé.
 
-Exemple : l'abonnement d'Omar va du 1er au 31. Il n'a pas payé. Questions 1 à 4 : oui. Question 5 : non. Résultat : « Paiement requis ».
+- Lundi, mercredi, vendredi : femmes.
+- Mardi, jeudi, samedi : hommes.
+- Dimanche : fermé.
 
-Le **contrôle manuel** pose les questions 2 à 5. Il n'y a pas de QR à vérifier, car le gérant a reconnu la personne.
+Le gérant peut changer ces horaires dans Paramètres. Chaque contrôle est enregistré, même refusé. Le **contrôle manuel** utilise la même règle, sans la question 1.
 
 ### Les deux QR Codes
 
 | | QR d'activation | QR personnel |
 |---|---|---|
 | Sert à | créer le compte | entrer dans la salle |
-| Utilisation | une seule fois, 48 heures | à chaque visite |
-| Contient | un lien avec un jeton | un jeton seul |
+| Durée | 48 heures, une seule fois | à chaque visite |
+| Contient | un lien | un code au hasard, sans nom ni téléphone |
 
-### Comment le jeton est protégé
-
-Le jeton est un long texte tiré au hasard. Il ne contient ni nom, ni téléphone.
-
-1. La base garde son **empreinte** (hash SHA-256). C'est comme une empreinte de doigt : on peut comparer, mais pas retrouver la personne.
-2. Au scan, le serveur calcule l'empreinte du jeton lu et cherche la même dans la base.
-3. Pour le QR personnel, la base garde aussi une copie **chiffrée**. Sans elle, le client ne pourrait pas réafficher son QR à chaque visite. Seul le serveur peut la lire.
+La base garde l'**empreinte** du code (SHA-256). Elle permet de comparer, pas de retrouver le code. Pour le QR personnel, elle garde aussi une copie **chiffrée**, pour pouvoir le réafficher.
 
 ---
 
-## 7. Démonstration de 5 minutes
+## 8. Démonstration de 5 minutes
 
-**Avant de commencer :** lancez le profil **demo**. Ouvrez une fenêtre normale pour le gérant, et une fenêtre de navigation privée pour le client.
+**Avant :** ouvrez une fenêtre normale pour le gérant et une fenêtre privée pour l'adhérent.
 
 | Temps | Fenêtre | Ce que vous faites | Ce que vous dites |
 |---|---|---|---|
-| 0:00 | Gérant | Connectez-vous et montrez le tableau de bord | « Le gérant voit tout de suite les expirés et les impayés. » |
-| 0:40 | Gérant | Adhérents > Ajouter un adhérent, avec un numéro neuf comme `0611223344` | « Seul le gérant crée un adhérent. Un QR d'activation est créé. » |
-| 1:10 | Client | Copiez le lien affiché sous le QR et ouvrez-le | « Normalement, le client scanne ce QR avec son téléphone. » |
-| 1:20 | Client | Saisissez le téléphone, le code affiché, puis un mot de passe | « Le SMS est simulé. Le code dure 5 minutes, avec 3 essais. » |
-| 2:00 | Client | Connectez-vous et ouvrez « Mon QR Code ». Copiez le jeton | « Ce QR ne contient aucune donnée personnelle. » |
-| 2:20 | Gérant | Fiche > Nouvel abonnement > Mensuel > Enregistrer | « La date de fin et le prix sont proposés. Statut : en attente. » |
-| 2:50 | Gérant | Scanner > collez le jeton > Contrôler | « Refusé en rouge : paiement requis. » |
-| 3:10 | Gérant | Voir la fiche > Payer > Enregistrer le paiement | « L'abonnement devient Actif. » |
-| 3:40 | Gérant | Scanner > collez le même jeton | « Autorisé en vert. » |
-| 4:00 | Gérant | Fiche de Salma > Contrôle manuel | « Client sans téléphone : même règle. Abonnement expiré. » |
-| 4:20 | Gérant | Menu Accès | « Chaque contrôle est gardé, même les refus. » |
-| 4:40 | Client | Tapez `/Dashboard` à la fin de l'adresse du site | « Accès interdit : le rôle Adhérent n'a pas le droit. » |
+| 0:00 | Adhérent | Page d'accueil, puis Horaires | « Les tarifs et les horaires viennent de la base. » |
+| 0:30 | Gérant | Connexion, tableau de bord | « Le gérant voit les revenus, les expirés et les impayés. » |
+| 1:00 | Gérant | Adhérents > Ajouter, avec un numéro neuf | « Le téléphone est unique. Le serveur le vérifie. » |
+| 1:30 | Gérant | Fiche > Nouvel abonnement | « Le prix et la date de fin sont calculés par le serveur. » |
+| 2:00 | Gérant | Enregistrer un paiement | « L'abonnement payé devient actif. » |
+| 2:30 | Gérant | Scanner > Outils de démonstration, un **mardi** à 18 h, puis « Actif, homme » | « Accès autorisé. » |
+| 2:50 | Gérant | Même personne, un **lundi** | « Refusé : journée réservée aux femmes. » |
+| 3:10 | Gérant | « Expiré », puis « Impayé », un jour qui leur convient | « Chaque refus a sa raison. » |
+| 3:40 | Gérant | Menu Accès | « Tous les contrôles sont gardés. » |
+| 4:00 | Adhérent | Connexion avec `0612345678` | « L'adhérent voit seulement ses propres données. » |
+| 4:30 | Adhérent | Tapez `/Dashboard` après l'adresse du site | « Accès refusé : ce n'est pas son rôle. » |
 
-**Pour utiliser la caméra :** cliquez sur « Démarrer la caméra », acceptez, puis montrez le QR. Vous pouvez le photographier avec votre téléphone avant la présentation. Essayez-le une fois avant demain. Si la caméra ne marche pas, collez le jeton.
+Les outils de démonstration permettent de choisir le jour. La présentation marche donc même un dimanche. Ces contrôles portent la mention « Simulation ».
 
-**Scanner le QR d'activation avec un vrai téléphone (facultatif) :** `localhost` désigne l'appareil lui-même, donc le téléphone ne trouve pas votre ordinateur. Pour y arriver :
+**Pour montrer la caméra :** ouvrez le QR de Youssef sur votre téléphone (une photo suffit), puis cliquez sur « Démarrer la caméra ». Essayez avant la présentation. Si elle ne marche pas, tapez le code écrit sous le QR.
 
-1. mettez les deux appareils sur le même Wi-Fi ;
-2. trouvez l'adresse IPv4 de l'ordinateur avec `ipconfig`, par exemple `192.168.1.20` ;
-3. dans `appsettings.json`, mettez `"UrlPublique": "http://192.168.1.20:5133"` ;
-4. lancez `dotnet run --launch-profile http --urls http://0.0.0.0:5133` et acceptez le message du pare-feu.
-
-Je n'ai pas testé cette partie sur un vrai téléphone. Pour la présentation, le lien copié est plus sûr.
+**Pour montrer l'activation :** Fiche > Créer le QR d'activation, puis ouvrez le lien dans la fenêtre privée. Le SMS est simulé : le code s'affiche à l'écran.
 
 ---
 
-## 8. 15 questions du formateur
+## 9. 15 questions du formateur
 
 **1. Que veut dire MVC ?**
 Modèle, Vue, Contrôleur. On sépare les données, les pages et la gestion des clics.
 
 **2. Pourquoi un dossier Services ?**
-Pour mettre les règles à un seul endroit. Le scan et le contrôle manuel utilisent ainsi la même règle RG09.
+Pour écrire chaque règle une seule fois. Le scan et le contrôle manuel utilisent la même.
 
-**3. À quoi sert une interface comme `IOtpService` ?**
-Elle dit ce qu'il faut faire, pas comment. On peut remplacer le SMS simulé par un vrai SMS sans changer le reste.
+**3. À quoi sert une interface comme `IAccesService` ?**
+Elle dit ce qu'il faut faire, pas comment. On peut changer le code derrière sans toucher au contrôleur.
 
 **4. Qu'est-ce que l'injection de dépendances ?**
 Le contrôleur demande un service dans son constructeur et ASP.NET Core le lui donne. Les services sont déclarés dans `Program.cs`.
@@ -263,74 +233,72 @@ Le contrôleur demande un service dans son constructeur et ASP.NET Core le lui d
 Un outil qui relie les classes C# aux tables SQL. On écrit du C#, il écrit le SQL.
 
 **6. À quoi sert une migration ?**
-À modifier la base sans la supprimer. Chaque migration est une étape de son histoire.
+À modifier la base sans la supprimer. Chaque migration est une étape.
 
 **7. Où est la relation N-N ?**
-Entre les types d'abonnement et les activités. La table `TypeAbonnementActivite` a une clé composée de deux colonnes.
+Entre les types d'abonnement et les activités, avec la table `TypeAbonnementActivite`.
 
-**8. Pourquoi des ViewModels et pas directement les entités ?**
-Pour ne recevoir que les champs autorisés. Un formulaire ne peut pas changer un champ caché comme le statut.
+**8. Pourquoi des ViewModels ?**
+Pour recevoir seulement les champs prévus. Personne ne peut envoyer un champ caché comme le statut.
 
 **9. Comment protégez-vous les pages ?**
-Avec `[Authorize(Roles = Roles.Gerant)]` sur les contrôleurs. Un adhérent voit « Accès interdit ».
+Avec `[Authorize(Roles = Roles.Gerant)]` ou `Roles.Adherent`. Sans le bon rôle, on voit « Accès refusé ».
 
 **10. À quoi sert `[ValidateAntiForgeryToken]` ?**
-À refuser un formulaire envoyé par un autre site à la place de l'utilisateur. C'est la protection CSRF.
+À refuser un formulaire envoyé par un autre site. C'est la protection CSRF.
 
 **11. Comment sont gardés les mots de passe ?**
-Identity garde seulement leur hash. Personne ne peut lire le mot de passe dans la base.
+Identity garde seulement leur hash. Personne ne peut les lire. Après 5 essais faux, le compte est bloqué quelques minutes.
 
-**12. Pourquoi une transaction pour le paiement ?**
-Il y a deux écritures : le paiement et le statut. Si la deuxième échoue, la première est annulée.
+**12. Pourquoi valider deux fois, navigateur et serveur ?**
+Le navigateur aide l'utilisateur tout de suite. Le serveur protège, car on peut contourner le navigateur.
 
-**13. Pourquoi ne jamais supprimer un adhérent ou un paiement ?**
-Pour garder l'historique. L'adhérent est désactivé et le paiement est annulé.
+**13. Pourquoi une transaction pour le paiement ?**
+On écrit le paiement et le statut de l'abonnement. Si l'un échoue, tout est annulé.
 
-**14. Que se passe-t-il si quelqu'un copie le QR d'un adhérent ?**
-Le gérant voit le nom à l'écran et peut vérifier la personne. Il peut révoquer le QR et en créer un nouveau.
+**14. Pourquoi ne jamais supprimer un adhérent ou un paiement ?**
+Pour garder l'historique. L'adhérent est désactivé, le paiement est annulé avec un motif.
 
-**15. Comment un abonnement devient-il expiré ?**
-Le serveur compare la date de fin à la date du jour à chaque affichage. Il n'y a donc rien à mettre à jour la nuit. Dans la base, la colonne Statut peut encore contenir « Actif », mais l'application affiche et applique « Expiré ».
+**15. Vous utilisez du JavaScript : est-ce du React ?**
+Non. C'est du JavaScript simple. Les pages sont créées par le serveur avec Razor.
 
 ---
 
-## 9. Ce qui est fait, ce qui ne l'est pas
+## 10. Tests, limites et choix
 
-### Fait
+### Tests faits
 
-- Toutes les fonctionnalités obligatoires : EG01 à EG17 et EC01 à EC07.
-- Les trois facultatives : graphiques (EG18), révocation du QR (EG19) et export CSV (EG20).
-
-### Tests du cahier des charges
-
-Ils ont été passés sur une base de test séparée, avec un programme qui envoie de vraies requêtes à l'application.
-
-| Test | Résultat |
+| Parcours | Résultat |
 |---|---|
-| T1 - QR valide, abonnement payé | Réussi : accès autorisé et enregistré |
-| T2 - Abonnement expiré | Réussi : refusé, « Abonnement expiré » |
-| T3 - Jour non payé | Réussi : refusé, « Paiement requis » |
-| T4 - QR d'activation déjà utilisé ou expiré | Réussi : activation refusée |
-| T5 - Trois codes OTP faux | Réussi : bloqué, nouveau code nécessaire |
-| T6 - Un adhérent ouvre une page du gérant | Réussi : accès interdit |
-| T7 - Contrôle manuel | Réussi : même résultat, mention « Contrôle manuel » |
-| T8 - Paiement sur un abonnement en attente | Réussi : il passe à Actif |
+| Connexion gérant et adhérent, mauvais mot de passe | Réussi |
+| Ajouter et modifier un adhérent, téléphone en double | Réussi |
+| Abonnement, paiement, annulation, suspension | Réussi |
+| Scan autorisé | Réussi |
+| Scans refusés : expiré, impayé, suspendu, mauvais jour, fermé, inconnu | Réussi |
+| Contrôle manuel | Réussi |
+| Activation d'un compte, lien déjà utilisé | Réussi |
+| Un adhérent ouvre une page du gérant (T6) | Réussi : accès refusé |
+| Comparaison avec le site d'origine, ordinateur et téléphone (375 px) | Même rendu, sauf les différences ci-dessous |
 
-Pour T1 à T3, le jeton a été envoyé au serveur sans passer par la caméra. La lecture d'une image de QR par html5-qrcode a été vérifiée à part. **La caméra réelle reste à essayer sur votre ordinateur.**
+### Limites
 
-### Pas fait
+- **La caméra réelle n'a pas été testée.** La lecture d'une image de QR Code l'a été.
+- **L'impression n'a pas été testée** sur une vraie imprimante.
+- **Les SMS sont simulés.** Un vrai envoi demande un fournisseur payant.
+- « Mot de passe oublié » n'existe pas : ce n'est pas dans le cahier des charges.
+- Sur un autre ordinateur, les QR personnels ne peuvent plus être réaffichés. Il faut en créer un nouveau depuis la fiche.
 
-- **Vrais SMS** : il faut un fournisseur payant. Le cahier des charges accepte un OTP simulé (hypothèse H1).
-- **Mot de passe oublié** : ce n'est pas demandé dans le cahier des charges.
-- **Rappels, reçus PDF, assistant IA** : ce sont des évolutions futures (section 19).
+### Différences avec le site d'origine
 
-### Choix faits quand le cahier ne précisait pas
+- Le code sous le QR est plus long, pour être impossible à deviner.
+- « Réinitialiser la démo » a disparu, car les données ne doivent jamais être effacées. À la place : la gestion des formules et des activités.
 
-- Le dernier jour est inclus. Un mois à partir du 1er mars se termine le 31 mars.
-- « Paiements en attente » sur le tableau de bord compte les impayés de la règle RG08. Un abonnement qui commence plus tard n'est pas encore un impayé.
-- Deux paiements validés ne peuvent pas couvrir le même jour du même abonnement.
-- Un abonnement suspendu bloque sa période. Pour en créer un autre, modifiez d'abord ses dates.
-- Un adhérent désactivé ne peut plus se connecter.
-- Le gérant ne voit pas le QR personnel du client, comme l'indique le tableau des droits (section 5.3).
-- Les prix de départ (250, 650, 1200 et 2200 DH) sont des exemples. Ils se changent dans le menu Types.
-- Si la base est copiée sur un autre ordinateur, les QR personnels ne s'affichent plus chez les clients. Il suffit de cliquer sur « Régénérer le QR » dans la fiche.
+### Choix faits
+
+- La date de fin et le prix sont calculés par le serveur. On ne les tape pas à la main.
+- Le dernier jour de l'abonnement est inclus.
+- Les anciens prix d'exemple ont été remplacés par ceux de ZONE 7 : 200 DH par mois, 600, 1 200 et 2 400 DH.
+- Un adhérent créé avant ZONE 7 n'a pas « femme » ou « homme » dans sa fiche. Il faut le compléter, sinon l'entrée est refusée.
+- Les dates sont gardées en heure universelle dans la base et affichées à l'heure du Maroc.
+
+Les photos et les bibliothèques sont citées dans [CREDITS.md](CREDITS.md).
